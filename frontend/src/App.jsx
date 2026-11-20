@@ -25,16 +25,23 @@ import OnboardingLevelPage from "./pages/OnboardingLevelPage";
 import OnboardingInterestsPage from "./pages/OnboardingInterestsPage";
 import OnboardingSettingsPage from "./pages/OnboardingSettingsPage";
 import ProfilePage from "./pages/ProfilePage";
+import PlacementTest from "./pages/PlacementTest";
 import { getToken, fetchMe, clearSession } from "./services/authService";
 import { isAdmin } from "./constants/domains";
 import { useAuth } from "./hooks/useAuth";
 
+
 function homeFor(user) {
   if (!user) return "/login";
   if (isAdmin(user)) return "/admin";
-  if (user.onboarded === false) return "/onboarding/level";
+
+  if (user.onboarded === false) {
+    return "/placement-test";
+  }
+
   return "/dashboard";
 }
+
 
 function BootScreen() {
   return (
@@ -84,6 +91,19 @@ function OnboardingRoute({ children }) {
   return children;
 }
 
+function PlacementRoute({ children }) {
+  const user = useAuth();
+
+  if (!getToken() || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (isAdmin(user)) {
+    return <Navigate to="/admin" replace />;
+  }
+  return children;
+}
+
+
 function RootRedirect() {
   const user = useAuth();
   if (!getToken() || !user) return <Navigate to="/login" replace />;
@@ -120,6 +140,15 @@ export default function App() {
       <Route path="/onboarding/level" element={<OnboardingRoute><OnboardingLevelPage /></OnboardingRoute>} />
       <Route path="/onboarding/interests" element={<OnboardingRoute><OnboardingInterestsPage /></OnboardingRoute>} />
 
+      <Route
+        path="/placement-test"
+        element={
+          <PlacementRoute>
+            <PlacementTest token={getToken()} />
+          </PlacementRoute>
+        }
+      />
+
       <Route element={<UserLayout />}>
         <Route path="/speaking" element={<SpeakingPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
@@ -133,6 +162,7 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings/learning" element={<OnboardingSettingsPage />} />
       </Route>
+
 
       <Route path="/admin" element={<AdminGuard />}>
         <Route index element={<AdminDashboardPage />} />

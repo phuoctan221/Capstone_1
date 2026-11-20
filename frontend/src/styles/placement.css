@@ -1,0 +1,513 @@
+/* ==================== PLACEMENT CONTAINER ==================== */
+
+.placement-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    background: #f5f5fc;
+    font-family: "Inter", Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.placement-container * {
+    box-sizing: border-box;
+}
+
+
+/* ==================== CARD ==================== */
+
+.placement-card {
+    width: 100%;
+    max-width: 760px;
+    padding: 40px;
+    background: #ffffff;
+    border: 1px solid #e9e5f5;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(76, 29, 149, 0.08);
+}
+
+.placement-card h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: #1e1b4b;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.placement-card h2 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #25234d;
+    margin: 20px 0;
+}
+
+.placement-card p {
+    color: #77758b;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+
+/* ==================== LABEL ==================== */
+
+.placement-label {
+    color: #7025ef;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-align: center;
+}
+
+
+/* ==================== TEST INFORMATION ==================== */
+
+.placement-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 35px 0;
+}
+
+.placement-info > div {
+    background: #f5f0ff;
+    border: 1px solid #e9ddff;
+    padding: 22px 10px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.placement-info h2 {
+    color: #7025ef;
+    font-size: 24px;
+    margin: 0 0 10px;
+}
+
+.placement-info span {
+    color: #77758b;
+    font-size: 14px;
+}
+
+
+/* ==================== BUTTONS ==================== */
+
+.placement-primary {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    background: linear-gradient(135deg, #7925ef, #6200dc);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 5px 15px rgba(112, 37, 239, 0.18);
+}
+
+.placement-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #6820dc, #5100bd);
+    transform: translateY(-2px);
+}
+
+.placement-card > .placement-primary {
+    width: 100%;
+}
+
+.placement-secondary {
+    border: 1px solid #d8cbf8;
+    background: #ffffff;
+    color: #7025ef;
+    border-radius: 12px;
+    padding: 15px 25px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.placement-secondary:hover:not(:disabled) {
+    background: #f5f0ff;
+}
+
+.placement-container button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.placement-container button:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+
+/* ==================== TEST HEADER ==================== */
+
+.placement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: #39365c;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+
+/* ==================== TIMER ==================== */
+
+.placement-timer {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #f0e7ff;
+    color: #7025ef;
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==================== PROGRESS BAR ==================== */
+
+.placement-progress {
+    width: 100%;
+    height: 10px;
+    background: #ece5fb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.placement-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9333ea, #6425ed);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+
+/* ==================== ANSWER OPTIONS ==================== */
+
+.placement-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 25px 0;
+}
+
+.placement-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-align: left;
+    padding: 18px;
+    border: 2px solid #e9e5f2;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #34314f;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.placement-option span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #f1edf8;
+    color: #655b80;
+    font-weight: 700;
+}
+
+.placement-option:hover:not(:disabled) {
+    background: #faf7ff;
+    border-color: #b68af7;
+}
+
+.placement-option.selected {
+    background: #f3eaff;
+    border-color: #7925ef;
+    color: #7025ef;
+}
+
+.placement-option.selected span {
+    background: #7925ef;
+    color: #ffffff;
+}
+
+
+/* ==================== ACTION BUTTONS ==================== */
+
+.placement-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+
+/* ==================== RESULT LEVEL ==================== */
+
+.placement-level {
+    width: fit-content;
+    min-width: 130px;
+    margin: 25px auto;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #9333ea, #6425ed);
+    color: #ffffff;
+    font-size: 48px;
+    font-weight: 800;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(112, 37, 239, 0.25);
+}
+
+.placement-level + h2 {
+    text-align: center;
+    font-size: 36px;
+    color: #7025ef;
+}
+
+
+/* ==================== ERROR MESSAGE ==================== */
+
+.placement-error {
+    background: #fff2f2;
+    border: 1px solid #ffcaca;
+    border-radius: 10px;
+    color: #c62828;
+    font-size: 14px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.placement-error p {
+    color: #c62828;
+}
+
+.placement-error button {
+    background: #ffffff;
+    border: 1px solid #ffcaca;
+    color: #c62828;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+
+/* ==================== RESPONSIVE ==================== */
+
+@media (max-width: 600px) {
+
+    .placement-container {
+        padding: 20px 12px;
+    }
+
+    .placement-card {
+        padding: 24px 18px;
+        border-radius: 18px;
+    }
+
+    .placement-card h1 {
+        font-size: 24px;
+    }
+
+    .placement-card h2 {
+        font-size: 20px;
+    }
+
+    .placement-info {
+        gap: 8px;
+    }
+
+    .placement-info h2 {
+        font-size: 17px;
+    }
+
+    .placement-info span {
+        font-size: 12px;
+    }
+
+    .placement-option {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .placement-primary,
+    .placement-secondary {
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    .placement-timer {
+        font-size: 17px;
+    }
+}
+/* ==================== PLACEMENT RESULT ==================== */
+
+.placement-result-icon {
+    font-size: 60px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.placement-breakdown {
+    background: #faf8ff;
+    border: 1px solid #e9ddff;
+    border-radius: 18px;
+    padding: 25px;
+    margin: 25px 0;
+}
+
+.placement-breakdown h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.placement-level-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.placement-level-name {
+    width: 35px;
+    color: #39365c;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.placement-level-bar {
+    flex: 1;
+    height: 14px;
+    border-radius: 20px;
+    background: #e9e2fa;
+    overflow: hidden;
+}
+
+.placement-level-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9333ea, #6425ed);
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.placement-level-score {
+    width: 40px;
+    color: #7025ef;
+    font-weight: 700;
+    text-align: right;
+}
+
+
+/* ==================== RECOMMENDATION ==================== */
+
+.placement-recommendation {
+    padding: 25px;
+    background: #f5f0ff;
+    border-left: 5px solid #7925ef;
+    border-radius: 12px;
+    margin: 25px 0;
+}
+
+.placement-recommendation h2 {
+    margin-top: 0;
+    font-size: 21px;
+    color: #7025ef;
+}
+
+.placement-recommendation p {
+    text-align: left;
+    color: #514968;
+}
+
+.placement-result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.placement-result-actions button {
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+
+    .placement-breakdown {
+        padding: 15px;
+    }
+
+    .placement-recommendation {
+        padding: 18px;
+    }
+
+    .placement-level-row {
+        gap: 10px;
+    }
+}
+/* ==================== PLACEMENT HISTORY ==================== */
+
+.placement-history-card {
+    max-width: 1000px;
+}
+
+.placement-history-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 30px 0;
+    border: 1px solid #e9ddff;
+    border-radius: 12px;
+}
+
+.placement-history-table table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.placement-history-table th {
+    padding: 18px 12px;
+    background: #7925ef;
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+}
+
+.placement-history-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #eee9f8;
+    color: #39365c;
+    text-align: center;
+    font-size: 14px;
+}
+
+.placement-history-table tr:nth-child(even) {
+    background: #faf8ff;
+}
+
+.placement-history-table tbody tr:hover {
+    background: #f3eaff;
+}
+
+.placement-history-level {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: 8px;
+    background: #f0e7ff;
+    color: #7925ef;
+    font-weight: 700;
+}
