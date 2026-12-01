@@ -1,0 +1,119 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tổng quan</title><meta name="vp" content="1440,900,full"><link rel="stylesheet" href="../assets/app.css"><script src="../assets/icons.js"></script><script src="../assets/shell.js"></script>
+<style>
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.today{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.today .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.today .facts div{padding:12px 14px;border-right:1px solid var(--line)}
+.today .facts div:last-child{border-right:0}
+.today .facts b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.week{display:flex;gap:8px;margin-top:8px}
+.week span{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.week i{display:block;height:30px;border-radius:7px;background:var(--sunken);margin-bottom:5px}
+.week i.on{background:var(--marigold)}
+.week i.today{background:#fff;border:2px dashed var(--marigold)}
+.skillbig{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sk{border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
+.sk .t{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px}
+.sk .v{font-size:26px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.sk .meter{margin-top:8px}
+.sk.weak{border-color:#E8C9A6;background:#FFFBF6}
+.dom{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dom:last-child{border-bottom:0}
+.dom .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.tl{display:flex;flex-direction:column}
+.tl .it{display:grid;grid-template-columns:118px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:center;font-size:13.5px}
+.tl .it:last-child{border-bottom:0}
+</style></head>
+<body data-shell="learner" data-active="dashboard" data-shell-n="nav:11:tr,search:12,streak:13">
+<div id="page">
+  <div class="page-head" data-n="1" data-pos="tl">
+    <div>
+      <h1 class="page">Chào buổi tối, Minh</h1>
+      <p class="lead">Hôm nay có 24 từ đến hạn ôn tập và 10 từ mới trong lộ trình Công nghệ thông tin · B1.</p>
+    </div>
+    <div class="row">
+      <span class="btn secondary" data-n="3" data-pos="tl"><span data-i="map"></span>Học 10 từ mới</span>
+      <span class="btn primary" data-n="2" data-pos="tr"><span data-i="repeat"></span>Ôn 24 từ đến hạn</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="card" data-n="4">
+      <div class="card-h"><h2 class="sec">Kế hoạch hôm nay</h2><span class="small muted">Mục tiêu: 10 từ/ngày · đổi trong Hồ sơ</span></div>
+      <div class="today">
+        <div class="ring" style="--p:60"><span>6/10</span></div>
+        <div class="col" style="gap:12px">
+          <div class="facts">
+            <div><b>24</b><span class="small muted">Từ đến hạn ôn</span></div>
+            <div><b>10</b><span class="small muted">Từ mới hôm nay</span></div>
+            <div><b>~14 phút</b><span class="small muted">Thời gian dự kiến</span></div>
+          </div>
+          <div class="callout ok"><span data-i="lightbulb"></span><div>Ôn từ đến hạn trước khi học từ mới giúp giữ tỉ lệ nhớ ở mức 90%. Từ có khả năng quên cao nhất sẽ được đưa lên đầu.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-n="5">
+      <div class="card-h"><h2 class="sec">Chuỗi ngày học</h2><span class="chip-streak"><span data-i="flame"></span>12 ngày</span></div>
+      <div class="small muted">Học ít nhất 1 phiên mỗi ngày để giữ chuỗi. Kỷ lục của bạn: 19 ngày.</div>
+      <div class="week">
+        <span><i class="on"></i>T2</span><span><i class="on"></i>T3</span><span><i class="on"></i>T4</span><span><i class="on"></i>T5</span><span><i class="on"></i>T6</span><span><i class="on"></i>T7</span><span><i class="today"></i>CN</span>
+      </div>
+      <div class="divider" style="margin:14px 0 10px"></div>
+      <div class="row between"><div><div class="small muted">Cấp độ 7 · còn 160 XP để lên cấp 8</div></div><b class="num">2.340 XP</b></div>
+      <div class="meter" style="margin-top:8px"><i style="width:68%;background:var(--marigold)"></i></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1.35fr 1fr">
+    <div class="card" data-n="6">
+      <div class="card-h"><h2 class="sec">Ba kỹ năng của bạn</h2><span class="small muted">Trung bình trên 186 từ đã học</span></div>
+      <div class="skillbig">
+        <div class="sk"><div class="t"><span class="dot m"></span>Nghĩa</div><div class="v">72</div><div class="meter"><i style="width:72%;background:var(--meaning)"></i></div><div class="small muted" style="margin-top:6px">Trắc nghiệm nghĩa</div></div>
+        <div class="sk weak"><div class="t"><span class="dot s"></span>Chính tả <span class="pill warn" style="margin-left:auto">Yếu nhất</span></div><div class="v">48</div><div class="meter"><i style="width:48%;background:var(--spelling)"></i></div><div class="small muted" style="margin-top:6px">Gõ lại từ</div></div>
+        <div class="sk"><div class="t"><span class="dot c"></span>Ngữ cảnh</div><div class="v">61</div><div class="meter"><i style="width:61%;background:var(--context)"></i></div><div class="small muted" style="margin-top:6px">Điền vào chỗ trống</div></div>
+      </div>
+      <div class="row between" style="margin-top:14px">
+        <span class="small muted">Gợi ý: 31 từ có điểm Chính tả dưới 40.</span>
+        <span class="btn sm secondary" data-n="7" data-pos="tr"><span data-i="keyboard" class="sm"></span>Luyện chính tả 10 từ</span>
+      </div>
+    </div>
+    <div class="card" data-n="8">
+      <div class="card-h"><h2 class="sec">Lịch ôn 7 ngày tới</h2><span class="small muted">Số từ đến hạn mỗi ngày</span></div>
+      <svg viewBox="0 0 420 170" width="100%" height="170">
+        <g font-family="Fira Sans" font-size="11" fill="#5D6B7A">
+          <line x1="28" y1="140" x2="410" y2="140" stroke="#E1E6EC"/>
+          <line x1="28" y1="95" x2="410" y2="95" stroke="#EEF1F4"/><line x1="28" y1="50" x2="410" y2="50" stroke="#EEF1F4"/>
+          <text x="0" y="143">0</text><text x="0" y="98">15</text><text x="0" y="53">30</text>
+          <rect x="40" y="68" width="34" height="72" rx="5" fill="#0B6E4F"/><text x="48" y="62" fill="#1B2430" font-weight="600">24</text>
+          <rect x="94" y="101" width="34" height="39" rx="5" fill="#9ED0BC"/><text x="104" y="95">13</text>
+          <rect x="148" y="113" width="34" height="27" rx="5" fill="#9ED0BC"/><text x="160" y="107">9</text>
+          <rect x="202" y="83" width="34" height="57" rx="5" fill="#9ED0BC"/><text x="210" y="77">19</text>
+          <rect x="256" y="119" width="34" height="21" rx="5" fill="#9ED0BC"/><text x="268" y="113">7</text>
+          <rect x="310" y="104" width="34" height="36" rx="5" fill="#9ED0BC"/><text x="318" y="98">12</text>
+          <rect x="364" y="122" width="34" height="18" rx="5" fill="#9ED0BC"/><text x="376" y="116">6</text>
+          <text x="40" y="158">Hôm nay</text><text x="100" y="158">T2</text><text x="154" y="158">T3</text><text x="208" y="158">T4</text><text x="262" y="158">T5</text><text x="316" y="158">T6</text><text x="370" y="158">T7</text>
+        </g>
+      </svg>
+      <div class="small muted">Lịch do bộ lập lịch FSRS tính với mức nhớ mục tiêu 90%.</div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1.35fr">
+    <div class="card" data-n="9">
+      <div class="card-h"><h2 class="sec">Theo lĩnh vực</h2><a class="small link">Xem lộ trình</a></div>
+      <div class="dom"><div class="ico" style="background:#E6EEFB;color:#1E4FB8"><span data-i="cpu"></span></div><div><div style="font-weight:600">Công nghệ thông tin</div><div class="meter" style="margin-top:6px"><i style="width:46%"></i></div></div><div class="small muted num" style="text-align:right">92/200 từ<br><b style="color:var(--ink)">14 đến hạn</b></div></div>
+      <div class="dom"><div class="ico" style="background:#FBEFE3;color:#8A4B0F"><span data-i="briefcase"></span></div><div><div style="font-weight:600">Tiếng Anh thương mại</div><div class="meter" style="margin-top:6px"><i style="width:27%"></i></div></div><div class="small muted num" style="text-align:right">54/200 từ<br><b style="color:var(--ink)">7 đến hạn</b></div></div>
+      <div class="dom"><div class="ico" style="background:#EEF1F4;color:#3A4656"><span data-i="globe"></span></div><div><div style="font-weight:600">Tiếng Anh tổng quát</div><div class="meter" style="margin-top:6px"><i style="width:20%"></i></div></div><div class="small muted num" style="text-align:right">40/200 từ<br><b style="color:var(--ink)">3 đến hạn</b></div></div>
+    </div>
+    <div class="card" data-n="10">
+      <div class="card-h"><h2 class="sec">Từ cần chú ý</h2><span class="small muted">Có ít nhất một kỹ năng dưới 40 điểm</span></div>
+      <div class="tl">
+        <div class="it"><span class="headword" style="font-size:16px">latency</span><div class="row"><span class="pill dom-tech">CNTT</span><span class="muted">độ trễ</span></div><div class="skills" style="min-width:210px"><div class="skill s"><span>Chính tả</span><div class="bar"><i style="width:22%"></i></div><b>22</b></div></div></div>
+        <div class="it"><span class="headword" style="font-size:16px">stakeholder</span><div class="row"><span class="pill dom-biz">Thương mại</span><span class="muted">bên liên quan</span></div><div class="skills" style="min-width:210px"><div class="skill c"><span>Ngữ cảnh</span><div class="bar"><i style="width:31%"></i></div><b>31</b></div></div></div>
+        <div class="it"><span class="headword" style="font-size:16px">repository</span><div class="row"><span class="pill dom-tech">CNTT</span><span class="muted">kho mã nguồn</span></div><div class="skills" style="min-width:210px"><div class="skill s"><span>Chính tả</span><div class="bar"><i style="width:35%"></i></div><b>35</b></div></div></div>
+        <div class="it"><span class="headword" style="font-size:16px">reluctant</span><div class="row"><span class="pill dom-general">Tổng quát</span><span class="muted">miễn cưỡng</span></div><div class="skills" style="min-width:210px"><div class="skill m"><span>Nghĩa</span><div class="bar"><i style="width:38%"></i></div><b>38</b></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

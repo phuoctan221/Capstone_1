@@ -1,0 +1,76 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="vp" content="1600,1080"><link rel="stylesheet" href="../assets/app.css"><script src="../assets/icons.js"></script><script src="../assets/shell.js"></script>
+<style>
+body{background:#fff}
+#cv{position:relative;width:1600px;height:1080px}
+.nd{position:absolute;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;padding:8px 10px;font-size:13px;line-height:1.3;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:48px}
+.nd b{font-size:13.5px}.nd span{font-size:11px;color:var(--muted)}
+.nd.pub{border-color:#9AA6B2;background:#F7F9FB}
+.nd.first{border-color:#C9A24B;background:#FFFBEF}
+.nd.hub{border-color:var(--brand);background:var(--brand-50);border-width:2.5px}
+.nd.learn{border-color:#8CCBB2}
+.nd.ext{border-style:dashed;border-color:#B7791F}
+.nd.adm{border-color:#8E84E6;background:#F5F3FE}
+.lane{position:absolute;border-radius:16px;border:1px dashed var(--line-2)}
+.lane .t{position:absolute;top:-11px;left:16px;background:#fff;padding:0 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+svg#ed{position:absolute;inset:0;width:1600px;height:1080px;pointer-events:none}
+.lgd{position:absolute;left:40px;bottom:22px;display:flex;gap:18px;font-size:12px;color:var(--muted);align-items:center}
+.lgd i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1.5px solid;margin-right:6px;vertical-align:-2px}
+</style></head><body>
+<div id="cv">
+  <div class="lane" style="left:20px;top:30px;width:250px;height:420px"><span class="t">Khách (chưa đăng nhập)</span></div>
+  <div class="lane" style="left:20px;top:500px;width:250px;height:500px"><span class="t">Thiết lập lần đầu</span></div>
+  <div class="lane" style="left:310px;top:30px;width:1270px;height:660px"><span class="t">Học viên (vai trò User)</span></div>
+  <div class="lane" style="left:310px;top:740px;width:1270px;height:260px"><span class="t">Quản trị viên (vai trò Admin)</span></div>
+</div>
+<script>
+const N={
+ landing:[50,70,190,'Trang giới thiệu','/','pub'],
+ login:[50,190,190,'Đăng nhập','/login','pub'],
+ register:[50,310,190,'Đăng ký','/register','pub'],
+ onboard:[50,540,190,'Chọn lĩnh vực, mục tiêu','/onboarding','first'],
+ ptest:[50,670,190,'Kiểm tra trình độ','/placement','first'],
+ pres:[50,800,190,'Kết quả xếp lớp','/placement/result','first'],
+ dash:[340,330,190,'Tổng quan','/dashboard','hub'],
+ path:[600,70,190,'Lộ trình học','/learn','learn'],
+ sess:[860,70,190,'Phiên học (10 từ)','/learn/session/:id','learn'],
+ ex:[1120,70,190,'Bài tập theo kỹ năng','Nghĩa · Chính tả · Ngữ cảnh','learn'],
+ fb:[1370,70,180,'Phản hồi đáp án','sau mỗi câu','learn'],
+ rq:[600,230,190,'Hàng đợi ôn tập','/review','learn'],
+ fc:[860,230,190,'Ôn bằng thẻ ghi nhớ','/review/flashcards','learn'],
+ sum:[1370,230,180,'Tổng kết phiên','/learn/session/:id/summary','learn'],
+ cat:[600,400,190,'Kho từ vựng','/vocabulary','learn'],
+ wd:[860,400,190,'Chi tiết từ','/vocabulary/:id','learn'],
+ prog:[600,560,190,'Tiến độ','/progress','learn'],
+ hist:[860,560,190,'Lịch sử học','/history','learn'],
+ prof:[340,560,190,'Hồ sơ và cài đặt','/profile','learn'],
+ story:[1120,560,190,'Truyện AI','/story · mở rộng','ext'],
+ speak:[1370,560,180,'Luyện phát âm','/speaking · mở rộng','ext'],
+ adash:[340,840,190,'Tổng quan hệ thống','/admin · đăng nhập vai trò Admin','adm'],
+ users:[620,775,190,'Người dùng','/admin/users','adm'],
+ vocab:[620,845,190,'Từ vựng','/admin/vocabulary','adm'],
+ doms:[620,915,190,'Lĩnh vực','/admin/domains','adm'],
+ vedit:[900,775,190,'Thêm / sửa từ','ngăn kéo trên trang Từ vựng','adm'],
+ imp:[900,915,190,'Nhập dữ liệu','/admin/import','adm'],
+};
+const E=[['landing','login'],['landing','register'],['register','onboard','tài khoản mới'],['onboard','ptest'],['ptest','pres'],
+['login','dash','',[[240,215],[300,215],[300,345],[340,345]]],
+['pres','dash','',[[240,825],[286,825],[286,368],[340,368]]],
+['dash','path'],['path','sess'],['rq','sess','ôn bằng bài tập'],['sess','ex'],['ex','fb'],['fb','ex','câu kế',[[1460,70],[1460,52],[1215,52],[1215,70]]],['fb','sum','hết phiên'],
+['dash','rq'],['rq','fc'],['fc','sum'],['dash','cat'],['cat','wd'],['dash','prog'],['prog','hist'],['dash','prof'],
+['adash','users'],['adash','vocab'],['adash','doms'],['vocab','vedit'],['vocab','imp','nhập từ tệp']];
+const cv=document.getElementById('cv');
+const R={};
+for(const [k,[x,y,w,t,s,c]] of Object.entries(N)){const d=document.createElement('div');d.className='nd '+c;d.style.left=x+'px';d.style.top=y+'px';d.style.width=w+'px';d.innerHTML='<b>'+t+'</b><span>'+s+'</span>';cv.appendChild(d);}
+requestAnimationFrame(()=>{
+ cv.querySelectorAll('.nd').forEach((d,i)=>{const k=Object.keys(N)[i];R[k]={x:d.offsetLeft,y:d.offsetTop,w:d.offsetWidth,h:d.offsetHeight};});
+ let svg='<svg id="ed" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5D6B7A"/></marker></defs>';
+ for(const [a,b,l,via] of E){const A=R[a],B=R[b];if(via){let d='M'+via.map(p=>p.join(',')).join(' L');svg+=`<path d="${d}" fill="none" stroke="#5D6B7A" stroke-width="1.4" marker-end="url(#ar)"/>`;if(l){const i=Math.floor(via.length/2);const lx=(via[i-1][0]+via[i][0])/2,ly=(via[i-1][1]+via[i][1])/2;svg+=`<rect x="${lx-l.length*3.1-4}" y="${ly-9}" width="${l.length*6.2+8}" height="16" rx="4" fill="#fff"/><text x="${lx}" y="${ly+3}" font-family="Fira Sans" font-size="11" fill="#5D6B7A" text-anchor="middle">${l}</text>`;}continue;}const ac={x:A.x+A.w/2,y:A.y+A.h/2},bc={x:B.x+B.w/2,y:B.y+B.h/2};
+  let p1,p2;const dx=bc.x-ac.x,dy=bc.y-ac.y;
+  if(Math.abs(dx)>Math.abs(dy)*0.9){p1={x:dx>0?A.x+A.w:A.x,y:ac.y};p2={x:dx>0?B.x:B.x+B.w,y:bc.y};const m=(p1.x+p2.x)/2;svg+=`<path d="M${p1.x},${p1.y} C${m},${p1.y} ${m},${p2.y} ${p2.x},${p2.y}" fill="none" stroke="#5D6B7A" stroke-width="1.4" marker-end="url(#ar)"/>`;}
+  else{p1={x:ac.x,y:dy>0?A.y+A.h:A.y};p2={x:bc.x,y:dy>0?B.y:B.y+B.h};const m=(p1.y+p2.y)/2;svg+=`<path d="M${p1.x},${p1.y} C${p1.x},${m} ${p2.x},${m} ${p2.x},${p2.y}" fill="none" stroke="#5D6B7A" stroke-width="1.4" marker-end="url(#ar)"/>`;}
+  if(l){const lx=(p1.x+p2.x)/2,ly=(p1.y+p2.y)/2;svg+=`<rect x="${lx-l.length*3.1-4}" y="${ly-9}" width="${l.length*6.2+8}" height="16" rx="4" fill="#fff"/><text x="${lx}" y="${ly+3}" font-family="Fira Sans" font-size="11" fill="#5D6B7A" text-anchor="middle">${l}</text>`;}
+ }
+ svg+='</svg>';cv.insertAdjacentHTML('afterbegin',svg);
+ cv.insertAdjacentHTML('beforeend','<div style="position:absolute;left:1120px;top:400px;width:430px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);background:var(--paper)">Mọi trang học viên đều mở được từ thanh điều hướng bên trái. Mũi tên chỉ thể hiện luồng nhiệm vụ chính. Hết phiên, học viên quay về Tổng quan hoặc học tiếp.</div>');cv.insertAdjacentHTML('beforeend','<div class="lgd"><span><i style="border-color:#9AA6B2;background:#F7F9FB"></i>Công khai</span><span><i style="border-color:#C9A24B;background:#FFFBEF"></i>Thiết lập lần đầu</span><span><i style="border-color:#0B6E4F;background:#ECF7F2"></i>Trung tâm</span><span><i style="border-color:#8CCBB2"></i>Học viên (Core/MVP)</span><span><i style="border-color:#B7791F;border-style:dashed"></i>Mở rộng, ngoài MVP</span><span><i style="border-color:#8E84E6;background:#F5F3FE"></i>Quản trị</span></div>');
+});
+</script></body></html>

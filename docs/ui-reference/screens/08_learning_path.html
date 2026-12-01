@@ -1,0 +1,56 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/app.css"><script src="../assets/icons.js"></script><script src="../assets/shell.js"></script><meta name="vp" content="1440,900,full">
+<style>
+.lp{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.level{display:grid;grid-template-columns:86px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.level:last-child{border-bottom:0}
+.lvtag{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.lvtag .cefr-big{font-family:var(--font-display);font-size:28px;font-weight:600;line-height:1}
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.unit{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.unit .ut{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
+.unit b{font-size:14px}
+.unit.done{background:var(--brand-50);border-color:#BFE0D2}
+.unit.cur{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,110,79,.12)}
+.unit.lock{background:var(--sunken);color:var(--subtle)}
+.unit.lock b{color:var(--subtle)}
+.panel{position:sticky;top:84px}
+</style></head>
+<body data-shell="learner" data-active="path">
+<div id="page">
+  <div class="page-head"><div><h1 class="page">Lộ trình học</h1><p class="lead">Mỗi bài gồm 15 từ, sắp theo lĩnh vực và cấp độ CEFR. Hoàn thành một bài khi tất cả từ đạt mức “đã học”.</p></div></div>
+  <div class="tabs" data-n="1" data-pos="tl"><span class="on">Công nghệ thông tin · B1</span><span>Tiếng Anh thương mại · A2</span><span>Tiếng Anh tổng quát</span></div>
+  <div class="lp">
+    <div class="card" style="padding:6px 20px">
+      <div class="level" data-n="2" data-pos="tl"><div class="lvtag"><span class="cefr-big">A2</span><span class="pill ok">Đã xong</span></div>
+        <div class="units"><div class="unit done"><div class="ut">Bài 1 <span data-i="circleCheck" class="sm" style="color:var(--brand)"></span></div><b>Máy tính cơ bản</b><div class="small muted">15/15 từ</div></div><div class="unit done"><div class="ut">Bài 2 <span data-i="circleCheck" class="sm" style="color:var(--brand)"></span></div><b>Internet và mạng</b><div class="small muted">15/15 từ</div></div><div class="unit done"><div class="ut">Bài 3 <span data-i="circleCheck" class="sm" style="color:var(--brand)"></span></div><b>Phần mềm văn phòng</b><div class="small muted">15/15 từ</div></div><div class="unit done"><div class="ut">Bài 4 <span data-i="circleCheck" class="sm" style="color:var(--brand)"></span></div><b>Bảo mật cơ bản</b><div class="small muted">15/15 từ</div></div></div></div>
+      <div class="level" data-n="3" data-pos="tl"><div class="lvtag"><span class="cefr-big">B1</span><span class="pill brand">Đang học</span></div>
+        <div class="units"><div class="unit done"><div class="ut">Bài 1 <span data-i="circleCheck" class="sm" style="color:var(--brand)"></span></div><b>Phát triển phần mềm</b><div class="small muted">15/15 từ</div></div><div class="unit cur" data-n="4" data-pos="tr"><div class="ut">Bài 2 <span class="pill brand" style="font-size:11px">Tiếp tục</span></div><b>Triển khai và vận hành</b><div class="meter"><i style="width:40%"></i></div><div class="small muted">6/15 từ · 3 đến hạn</div></div><div class="unit"><div class="ut">Bài 3</div><b>Cơ sở dữ liệu</b><div class="small muted">0/15 từ</div></div><div class="unit"><div class="ut">Bài 4</div><b>Hiệu năng hệ thống</b><div class="small muted">0/15 từ</div></div><div class="unit"><div class="ut">Bài 5</div><b>Làm việc nhóm Agile</b><div class="small muted">0/15 từ</div></div><div class="unit"><div class="ut">Bài 6</div><b>Kiểm thử phần mềm</b><div class="small muted">0/15 từ</div></div></div></div>
+      <div class="level" data-n="5" data-pos="tl"><div class="lvtag"><span class="cefr-big" style="color:var(--subtle)">B2</span><span class="pill neutral"><span data-i="lock" class="sm"></span>Mở sau B1</span></div>
+        <div class="units"><div class="unit lock"><div class="ut">Bài 1</div><b>Kiến trúc hệ thống</b><div class="small">15 từ</div></div><div class="unit lock"><div class="ut">Bài 2</div><b>Điện toán đám mây</b><div class="small">15 từ</div></div><div class="unit lock"><div class="ut">Bài 3</div><b>Mã hóa và xác thực</b><div class="small">15 từ</div></div><div class="unit lock"><div class="ut">Bài 4</div><b>Dữ liệu lớn</b><div class="small">15 từ</div></div></div></div>
+      <div class="level"><div class="lvtag"><span class="cefr-big" style="color:var(--subtle)">C1–C2</span></div><div class="small muted" style="align-self:center">Mở khi hoàn thành B2. Bạn vẫn có thể tra cứu mọi từ trong Kho từ vựng.</div></div>
+    </div>
+    <div class="panel col" style="gap:16px">
+      <div class="card" data-n="6" data-pos="tl">
+        <h2 class="sec">Bài 2 · Triển khai và vận hành</h2><p class="small muted" style="margin-top:2px">CNTT · B1 · 15 từ</p>
+        <div class="col" style="margin-top:14px;gap:12px">
+          <div class="field"><span class="label">Số từ trong phiên</span><div class="seg"><span>5</span><span class="on">10</span><span>15</span></div></div>
+          <div class="field"><span class="label">Dạng bài</span><div class="input select">Tự động theo kỹ năng yếu nhất<span data-i="chevronDown" class="sm muted"></span></div><span class="help">Mỗi từ được giao dạng bài của kỹ năng có điểm thấp nhất.</span></div>
+          <div class="divider"></div>
+          <div class="row between small"><span class="muted">Từ mới</span><b>9</b></div>
+          <div class="row between small"><span class="muted">Đang học (ôn lại trong bài)</span><b>1</b></div>
+          <span class="btn primary block" data-n="7" data-pos="tr"><span data-i="play" class="sm"></span>Bắt đầu phiên 10 từ</span>
+        </div>
+      </div>
+      <div class="card" data-n="8" data-pos="tl"><h3 class="card-t">Từ trong bài</h3>
+        <div class="col" style="gap:8px;margin-top:10px">
+          <div class="row between"><span class="headword">deploy</span><span class="tri"><i style="height:16px"></i><i style="height:10px"></i><i style="height:12px"></i></span></div>
+          <div class="row between"><span class="headword">latency</span><span class="tri"><i style="height:17px"></i><i class="low" style="height:5px"></i><i style="height:12px"></i></span></div>
+          <div class="row between"><span class="headword">rollback</span><span class="tri"><i style="height:12px"></i><i style="height:9px"></i><i class="low" style="height:6px"></i></span></div>
+          <div class="row between"><span class="headword">monitoring</span><span class="small muted">Chưa học</span></div>
+          <div class="row between"><span class="headword">uptime</span><span class="small muted">Chưa học</span></div>
+          <a class="small link">Xem đủ 15 từ</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></body></html>

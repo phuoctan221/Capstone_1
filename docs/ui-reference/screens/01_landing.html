@@ -1,0 +1,94 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>SmartVocab AI</title><meta name="vp" content="1440,900,full"><link rel="stylesheet" href="../assets/app.css"><script src="../assets/icons.js"></script><script src="../assets/shell.js"></script>
+<style>
+body{background:var(--surface)}
+.nav-top{height:72px;display:flex;align-items:center;padding:0 72px;gap:32px;border-bottom:1px solid var(--line)}
+.nav-top .links{display:flex;gap:26px;color:var(--ink-2);font-weight:500}
+.nav-top .act{margin-left:auto;display:flex;gap:10px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;padding:72px 72px 64px;align-items:center}
+.hero h1{font-family:var(--font-display);font-size:48px;line-height:1.08;font-weight:600;letter-spacing:-.025em}
+.hero p.lead{font-size:18px;margin-top:20px;max-width:540px;line-height:1.6}
+.hero .cta{display:flex;gap:12px;margin-top:30px}
+.hero .note{margin-top:18px;font-size:13px;color:var(--muted)}
+.specimen{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px;position:relative}
+.specimen .hw{font-family:var(--font-display);font-size:46px;font-weight:600;letter-spacing:-.02em}
+.specimen .curve{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.band{padding:64px 72px;border-top:1px solid var(--line)}
+.band h2{font-family:var(--font-display);font-size:34px;font-weight:600;letter-spacing:-.015em;max-width:720px;line-height:1.2}
+.band .sub{color:var(--muted);font-size:16px;margin-top:10px;max-width:640px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.skillcard{border-top:4px solid;padding-top:18px}
+.skillcard h3{font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
+.skillcard p{color:var(--ink-2);margin-top:8px;line-height:1.6}
+.skillcard .ex{margin-top:14px;background:var(--paper);border-radius:10px;padding:14px;font-size:13.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:34px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.steps>div{padding:22px;border-right:1px solid var(--line)}
+.steps>div:last-child{border-right:0}
+.steps .n{font-family:var(--font-display);font-size:30px;color:var(--brand);font-weight:600}
+.steps h4{font-size:15.5px;margin-top:6px}
+.steps p{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.55}
+.doms{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.dom{border:1px solid var(--line);border-radius:14px;padding:22px}
+.dom .words{font-family:var(--font-display);font-size:17px;color:var(--ink-2);margin-top:12px;line-height:1.7}
+.foot{background:var(--brand-800);color:#CFE6DC;padding:40px 72px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+</style></head>
+<body>
+<header class="nav-top" data-n="1" data-pos="in">
+  <div class="logo" style="padding:0"><div class="mark">S</div><div><b>SmartVocab</b><span>Học từ vựng thích ứng</span></div></div>
+  <nav class="links"><a style="color:inherit">Cách hoạt động</a><a style="color:inherit">Ba kỹ năng</a><a style="color:inherit">Lĩnh vực</a><a style="color:inherit">Về dự án</a></nav>
+  <div class="act"><span class="btn ghost" data-n="2" data-pos="tl">Đăng nhập</span><span class="btn primary" data-n="3" data-pos="tr">Tạo tài khoản miễn phí</span></div>
+</header>
+<section class="hero">
+  <div data-n="4">
+    <h1>Hiểu nghĩa nhưng vẫn viết sai? SmartVocab chỉ ra đúng kỹ năng bạn đang yếu.</h1>
+    <p class="lead muted">Mỗi từ được theo dõi riêng ba kỹ năng: nghĩa, chính tả và cách dùng trong ngữ cảnh. Thuật toán FSRS nhắc bạn ôn đúng lúc sắp quên, cho từ vựng tổng quát, công nghệ thông tin và thương mại.</p>
+    <div class="cta"><span class="btn primary lg" data-n="5" data-pos="tl">Bắt đầu học</span><span class="btn secondary lg">Xem cách hoạt động</span></div>
+    <div class="note">Dành cho sinh viên và người đi làm · Không cần cài đặt, dùng trên trình duyệt</div>
+  </div>
+  <div class="specimen" data-n="6" data-pos="tr">
+    <div class="row between"><div class="row"><span class="pill cefr">B2</span><span class="pill dom-tech">Công nghệ thông tin</span></div><span class="small muted">Thẻ từ của bạn</span></div>
+    <div class="hw" style="margin-top:14px">latency</div>
+    <div class="row" style="gap:12px;margin-top:2px"><span class="ipa" style="font-size:16px">/ˈleɪtənsi/</span><span class="pos">noun</span><span class="iconbtn" style="width:32px;height:32px"><span data-i="volume" class="sm"></span></span></div>
+    <p style="margin-top:10px;font-size:16px">độ trễ — khoảng thời gian chờ từ lúc gửi yêu cầu đến khi nhận phản hồi</p>
+    <div class="skills" style="margin-top:18px;max-width:420px">
+      <div class="skill m"><span>Nghĩa</span><div class="bar"><i style="width:86%"></i></div><b>86</b></div>
+      <div class="skill s"><span>Chính tả</span><div class="bar"><i style="width:22%"></i></div><b>22</b></div>
+      <div class="skill c"><span>Ngữ cảnh</span><div class="bar"><i style="width:64%"></i></div><b>64</b></div>
+    </div>
+    <div class="curve">
+      <div class="row between small"><b>Khả năng nhớ theo thời gian</b><span class="muted">Ôn tiếp: thứ Năm, 03/12</span></div>
+      <svg viewBox="0 0 520 110" width="100%" height="110"><g font-family="Fira Sans" font-size="10.5" fill="#8A96A3">
+        <line x1="0" y1="20" x2="520" y2="20" stroke="#EEF1F4" stroke-dasharray="4 4"/><text x="486" y="15">90%</text>
+        <path d="M0 18 C40 40 70 62 110 70 L110 20 C170 34 220 48 260 52 L260 18 C330 26 400 34 470 38 L470 18 C490 19 505 20 520 21" fill="none" stroke="#0B6E4F" stroke-width="2.5"/>
+        <circle cx="110" cy="20" r="5" fill="#F2A900"/><circle cx="260" cy="18" r="5" fill="#F2A900"/><circle cx="470" cy="18" r="5" fill="#F2A900"/>
+        <text x="96" y="100">Ôn lần 1</text><text x="246" y="100">Ôn lần 2</text><text x="452" y="100">Ôn lần 3</text></g></svg>
+    </div>
+  </div>
+</section>
+<section class="band" data-n="7" data-pos="in" style="background:var(--paper)">
+  <h2>Ba kỹ năng, ba con số riêng cho từng từ</h2>
+  <p class="sub">Một câu trả lời đúng hay sai chưa đủ để biết bạn yếu ở đâu. Mỗi dạng bài chỉ đo một kỹ năng, nên điểm của kỹ năng này không làm thay đổi hai kỹ năng còn lại.</p>
+  <div class="three">
+    <div class="skillcard" style="border-color:var(--meaning)"><h3><span class="dot m"></span>Nghĩa</h3><p>Chọn đúng nghĩa trong bốn đáp án. Đo việc bạn nhận ra và hiểu từ.</p><div class="ex"><b class="headword">deploy</b> → <span class="muted">triển khai phần mềm lên máy chủ</span></div></div>
+    <div class="skillcard" style="border-color:var(--spelling)"><h3><span class="dot s"></span>Chính tả</h3><p>Nhìn nghĩa, gõ lại từ tiếng Anh. Lỗi gần đúng như “latancy” được ghi nhận là lỗi chính tả.</p><div class="ex"><span class="muted">độ trễ</span> → <b class="headword">latency</b></div></div>
+    <div class="skillcard" style="border-color:var(--context)"><h3><span class="dot c"></span>Ngữ cảnh</h3><p>Chọn từ phù hợp để điền vào câu. Đo việc bạn biết dùng từ đúng chỗ.</p><div class="ex">We need to reduce the <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> of the API.</div></div>
+  </div>
+</section>
+<section class="band" data-n="8" data-pos="in">
+  <h2>Một vòng học mỗi ngày</h2>
+  <div class="steps">
+    <div><div class="n">1</div><h4>Chọn lĩnh vực và cấp độ</h4><p>Tổng quát, CNTT hoặc Thương mại, từ A1 đến C2. Có bài kiểm tra xếp lớp nếu bạn chưa chắc.</p></div>
+    <div><div class="n">2</div><h4>Làm bài theo phiên 10 từ</h4><p>Hệ thống ưu tiên dạng bài của kỹ năng bạn đang yếu nhất với từng từ.</p></div>
+    <div><div class="n">3</div><h4>Xem phản hồi ngay</h4><p>Đáp án đúng, kỹ năng vừa được đo và thời điểm ôn lại tiếp theo.</p></div>
+    <div><div class="n">4</div><h4>Ôn đúng lúc sắp quên</h4><p>FSRS tính ngày ôn cho từng từ để giữ khả năng nhớ khoảng 90%.</p></div>
+  </div>
+</section>
+<section class="band" style="background:var(--paper)" data-n="9" data-pos="in">
+  <h2>Từ vựng cho việc bạn đang làm</h2>
+  <div class="doms">
+    <div class="dom" style="background:#fff"><span class="pill dom-general">Tiếng Anh tổng quát</span><div class="words">reluctant · commute · grateful · negotiate · resilient</div></div>
+    <div class="dom" style="background:#fff"><span class="pill dom-tech">Công nghệ thông tin</span><div class="words">repository · latency · deploy · encryption · scalability</div></div>
+    <div class="dom" style="background:#fff"><span class="pill dom-biz">Tiếng Anh thương mại</span><div class="words">revenue · stakeholder · invoice · forecast · margin</div></div>
+  </div>
+</section>
+<footer class="foot" data-n="10" data-pos="in"><div><b style="color:#fff;font-family:var(--font-display);font-size:16px">SmartVocab AI</b><div style="margin-top:4px">Đồ án Capstone C1SE.97 · International School, Duy Tan University · 2026</div></div><div class="row" style="gap:22px"><span>Điều khoản</span><span>Quyền riêng tư</span><span>Nguồn dữ liệu</span></div></footer>
+</body></html>

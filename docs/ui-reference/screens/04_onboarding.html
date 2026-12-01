@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/app.css"><script src="../assets/icons.js"></script><script src="../assets/shell.js"></script>
+<style>
+.ob{max-width:980px;margin:0 auto;padding:36px 24px 60px}
+.stepper{display:flex;gap:0;align-items:center;margin-bottom:34px}
+.stepper .st{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--muted)}
+.stepper .st b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-size:13px;background:#fff}
+.stepper .st.done b{background:var(--brand);border-color:var(--brand);color:#fff}
+.stepper .st.cur{color:var(--ink)} .stepper .st.cur b{border-color:var(--brand);color:var(--brand);border-width:2px}
+.stepper .ln{flex:1;height:2px;background:var(--line);margin:0 14px}.stepper .ln.done{background:var(--brand)}
+.domcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dc{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px;position:relative}
+.dc.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,110,79,.12)}
+.dc .tick{position:absolute;top:16px;right:16px}
+.dc h3{font-size:17px;margin-top:12px}
+.dc p{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.5}
+.dc .w{font-family:var(--font-display);margin-top:12px;color:var(--ink-2)}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lvc{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;display:flex;gap:14px;align-items:flex-start}
+.lvc.on{border-color:var(--brand);background:var(--brand-50)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2);flex:none;margin-top:2px}
+.radio.on{border:6px solid var(--brand)}
+</style></head><body>
+<header class="focus-top"><div class="logo" style="padding:0"><div class="mark">S</div><div><b>SmartVocab</b><span>Thiết lập lần đầu</span></div></div><span class="btn ghost" style="margin-left:auto">Để sau</span></header>
+<div class="ob">
+  <div class="stepper" data-n="1" data-pos="l"><div class="st done"><b>✓</b>Tài khoản</div><div class="ln done"></div><div class="st cur"><b>2</b>Lĩnh vực và mục tiêu</div><div class="ln"></div><div class="st"><b>3</b>Xác định trình độ</div></div>
+  <h1 class="page">Bạn muốn học từ vựng cho việc gì?</h1>
+  <p class="lead" style="margin:6px 0 22px">Chọn một hoặc nhiều lĩnh vực. Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào.</p>
+  <div class="domcards" data-n="2" data-pos="l">
+    <div class="dc on"><span class="box on tick">✓</span><span class="pill dom-tech"><span data-i="cpu" class="sm"></span>CNTT</span><h3>Công nghệ thông tin</h3><p>Tài liệu kỹ thuật, phỏng vấn, làm việc với nhóm quốc tế.</p><div class="w">repository · deploy · latency</div></div>
+    <div class="dc on"><span class="box on tick">✓</span><span class="pill dom-biz"><span data-i="briefcase" class="sm"></span>Thương mại</span><h3>Tiếng Anh thương mại</h3><p>Email công việc, báo cáo, đàm phán, họp với đối tác.</p><div class="w">revenue · invoice · forecast</div></div>
+    <div class="dc"><span class="box tick"></span><span class="pill dom-general"><span data-i="globe" class="sm"></span>Tổng quát</span><h3>Tiếng Anh tổng quát</h3><p>Giao tiếp hằng ngày, đọc báo, luyện thi chứng chỉ.</p><div class="w">reluctant · commute · grateful</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:30px;align-items:start">
+    <div class="card" data-n="3" data-pos="l"><h2 class="sec">Mục tiêu mỗi ngày</h2><p class="small muted" style="margin:4px 0 14px">Số từ mới bạn muốn học mỗi ngày.</p>
+      <div class="seg"><span>5 từ</span><span class="on">10 từ</span><span>15 từ</span><span>20 từ</span></div>
+      <p class="small muted" style="margin-top:12px">Khoảng 12–15 phút mỗi ngày, gồm cả thời gian ôn tập.</p></div>
+    <div class="card" data-n="4" data-pos="tr"><h2 class="sec">Trình độ hiện tại</h2><p class="small muted" style="margin:4px 0 14px">Dùng để chọn từ khởi đầu, không thay thế chứng chỉ chính thức.</p>
+      <div class="lv"><div class="lvc on"><span class="radio on"></span><div><b>Làm bài kiểm tra 20 câu</b><div class="small muted">Khoảng 6 phút, có thể tạm dừng</div></div></div><div class="lvc"><span class="radio"></span><div><b>Tự chọn cấp độ</b><div class="small muted">A1 – C2 theo khung CEFR</div></div></div></div></div>
+  </div>
+  <div class="row between" style="margin-top:30px"><span class="btn secondary" data-n="5" data-pos="l"><span data-i="arrowLeft" class="sm"></span>Quay lại</span><span class="btn primary lg" data-n="6" data-pos="tr">Tiếp tục: kiểm tra trình độ<span data-i="arrowRight" class="sm"></span></span></div>
+</div></body></html>
