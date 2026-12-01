@@ -6,7 +6,7 @@ import "./LoginPage.css";
 
 const DEMO_ACCOUNTS = [
   { label: "Demo Admin", email: "admin@smartvocab.com", password: "admin123" },
-  { label: "Demo User", email: "user@smartvocab.com", password: "user123" },
+  { label: "Demo User", email: "phuoctan1802@gmail.com", password: "phuoctan1802@gmail.com" },
 ];
 
 export default function LoginPage() {

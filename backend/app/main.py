@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core.config import BASE_DIR, settings
+from app.core.config import UPLOAD_DIR, settings
 from app.db.mongodb import connect_to_mongo, close_mongo_connection, is_auth_error
 from app.routers import (
     auth_router,
@@ -89,7 +89,7 @@ async def log_slow_requests(request: Request, call_next):
         )
     return response
 
-uploads_dir = BASE_DIR / "uploads"
+uploads_dir = UPLOAD_DIR
 uploads_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 

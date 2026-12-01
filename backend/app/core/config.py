@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -6,6 +7,10 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# Thư mục lưu file upload. Mặc định giữ nguyên như cũ (backend/uploads);
+# khi deploy có thể đặt biến môi trường UPLOAD_DIR (vd: /data/uploads trên persistent volume).
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads").resolve()
 
 
 class Settings(BaseSettings):
