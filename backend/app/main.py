@@ -107,6 +107,14 @@ app.include_router(chat_router.router)
 app.include_router(assessment_router.router)
 
 
+@app.get("/", tags=["health"])
+async def root():
+    return {
+        "status": "running",
+        "message": "SmartVocab AI Backend is running successfully"
+    }
+
+
 @app.get("/health", tags=["health"])
 async def health():
     return {
