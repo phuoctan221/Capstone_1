@@ -2534,6 +2534,9 @@ a { color: inherit; }
 .sv-user-chip b { max-width: 90px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .sv-logout { border: 1px solid #e4eafa; width: 33px; height: 33px; display: grid; place-items: center; background: #fff; border-radius: 10px; color: #6b7690; font-size: 1.2rem; }
 .sv-logout:hover { background: #fff1f2; color: #ce414c; }
+.sv-mobile-account { display: none; }
+.sv-mobile-logout { border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; color: #ce414c; }
+.sv-mobile-logout:hover { background: #fff1f2; color: #ce414c; }
 .sv-mobile-menu { display: none; background: #fff; border: 1px solid var(--sv-border); border-radius: 10px; padding: 7px 12px; font-size: 20px; }
 
 /* Typography and shared controls */
@@ -2667,6 +2670,7 @@ a { color: inherit; }
   .container.sv-app-main { padding: 1.6rem 1rem 4rem; }
   .sv-navbar { height: 67px; }.sv-navbar-inner { padding: 0 1rem; gap: 11px; }.sv-brand { margin-right: auto; }.sv-brand-name { font-size: 1.08rem; }
   .sv-mobile-menu { display: block; order: 2; }.sv-navbar-right { order: 1; }.sv-main-nav { display: none; background: #fff; border-bottom: 1px solid var(--sv-border); box-shadow: 0 18px 35px #213c6618; position: absolute; left: 0; right: 0; top: 67px; padding: 12px 16px; flex-direction: column; align-items: stretch; }.sv-main-nav.is-open { display: flex; }.sv-nav-link { padding: 13px; font-size: .9rem; }
+  .sv-mobile-account { display: flex; flex-direction: column; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--sv-border); }
   .sv-hero { min-height: 255px; }.sv-hero-content { width: 100%; padding: 30px 25px; }.sv-hero-art { opacity: .13; right: -10%; }.sv-hero h1 { max-width: 600px; }.sv-hero p { max-width: 480px; }
   .sv-stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.sv-domains-grid,.sv-skill-grid,.sv-word-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.sv-two-col { grid-template-columns: 1fr; }
   .sv-review-layout,.sv-admin-grid { grid-template-columns: 1fr; }.sv-catalog-filters { grid-template-columns: 1fr 1fr; }.sv-catalog-filters .sv-search { grid-column: 1 / -1; }
