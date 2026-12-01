@@ -1,0 +1,46 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  border-radius: var(--r-pill);
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.neutral { background: var(--sunken); color: var(--ink-2); }
+.brand { background: var(--brand-50); color: var(--brand-700); }
+.ok { background: var(--good-50); color: var(--good); }
+.warn { background: var(--warning-50); color: #8A5A12; }
+.bad { background: var(--danger-50); color: var(--danger-text); }
+.info { background: var(--info-50); color: #1D4ED8; }
+.meaning { background: var(--meaning-50); color: #4B3CC4; }
+.spelling { background: var(--spelling-50); color: #9A5513; }
+.context { background: var(--context-50); color: #0A6B7A; }
+.domain-general { background: #EEF1F4; color: #3A4656; }
+.domain-tech { background: #E6EEFB; color: #1E4FB8; }
+.domain-biz { background: #FBEFE3; color: #8A4B0F; }
+.outline {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 0 7px;
+}
+
+.cefr {
+  display: inline-flex;
+  align-items: center;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+  padding: 1px 7px;
+  border-radius: 5px;
+}

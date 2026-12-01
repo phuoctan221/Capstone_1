@@ -1,61 +1,46 @@
 import api from "./api";
+import {
+  clearSession,
+  getToken,
+  getUser,
+  setSession,
+  setStoredUser,
+} from "../auth/session";
 
-export function getToken() {
-  return localStorage.getItem("token");
+// Storage helpers moved to auth/session.js; re-exported so existing imports keep working.
+export { clearSession, getToken, getUser, setSession };
+
+/** Keep the token, replace the cached user (after /auth/me, profile edits, avatar upload). */
+function storeUser(user) {
+  const token = getToken();
+  if (token) setSession(token, user);
+  else setStoredUser(user);
 }
 
-export function getUser() {
-  const raw = localStorage.getItem("user");
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    localStorage.removeItem("user");
-    return null;
-  }
-}
-
-function emitAuthChange() {
-  window.dispatchEvent(new Event("auth-change"));
-}
-
-export function setSession(token, user) {
-  localStorage.setItem("token", token);
-  localStorage.setItem("user", JSON.stringify(user));
-  emitAuthChange();
-}
-
-export function clearSession() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  emitAuthChange();
-}
-
-export async function login(email, password) {
+/**
+ * @param {string} email
+ * @param {string} password
+ * @param {{remember?: boolean}} [options] remember=false keeps the session only for this tab.
+ */
+export async function login(email, password, options = {}) {
   const { data } = await api.post("/auth/login", { email, password });
-  setSession(data.access_token, data.user);
+  setSession(data.access_token, data.user, { remember: options.remember ?? true });
   return data;
 }
 
-export async function register(username, email, password) {
+export async function register(username, email, password, options = {}) {
   const { data } = await api.post("/auth/register", {
     username,
     email,
     password,
   });
-  setSession(data.access_token, data.user);
+  setSession(data.access_token, data.user, { remember: options.remember ?? true });
   return data;
 }
 
 export async function fetchMe() {
   const { data } = await api.get("/auth/me");
-  const token = getToken();
-  if (token) {
-    setSession(token, data);
-  } else {
-    localStorage.setItem("user", JSON.stringify(data));
-    emitAuthChange();
-  }
+  storeUser(data);
   return data;
 }
 
@@ -65,13 +50,7 @@ export async function refreshUser() {
 
 export async function updateProfile(payload) {
   const { data } = await api.put("/auth/me", payload);
-  const token = getToken();
-  if (token) {
-    setSession(token, data);
-  } else {
-    localStorage.setItem("user", JSON.stringify(data));
-    emitAuthChange();
-  }
+  storeUser(data);
   return data;
 }
 
@@ -79,25 +58,13 @@ export async function uploadAvatar(file) {
   const body = new FormData();
   body.append("avatar", file);
   const { data } = await api.post("/auth/me/avatar", body);
-  const token = getToken();
-  if (token) {
-    setSession(token, data);
-  } else {
-    localStorage.setItem("user", JSON.stringify(data));
-    emitAuthChange();
-  }
+  storeUser(data);
   return data;
 }
 
 export async function completeOnboarding(payload) {
   const { data } = await api.post("/auth/onboarding", payload);
-  const token = getToken();
-  if (token) {
-    setSession(token, data);
-  } else {
-    localStorage.setItem("user", JSON.stringify(data));
-    emitAuthChange();
-  }
+  storeUser(data);
   return data;
 }
 
@@ -105,6 +72,7 @@ export async function changePassword(payload) {
   const { data } = await api.put("/auth/password", payload);
   const token = getToken();
   const currentUser = getUser();
+  // The backend rotates token_version; keep the user signed in with the new token.
   if (data?.access_token && token && currentUser) {
     setSession(data.access_token, currentUser);
   }

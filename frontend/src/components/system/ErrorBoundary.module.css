@@ -1,0 +1,25 @@
+.page { padding: 8px 0; }
+.screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+}
+.card {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.dev {
+  margin: 0 20px 20px;
+  padding: 12px;
+  overflow: auto;
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: pre-wrap;
+}

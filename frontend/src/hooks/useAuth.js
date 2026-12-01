@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
-import { getUser } from "../services/authService";
+import { useAuth as useAuthContext } from "../auth/AuthProvider";
 
+/**
+ * Legacy shim: older pages call `const user = useAuth()` and expect the user
+ * object (or null). New code should import `useAuth` from `auth/AuthProvider`,
+ * which returns the full session (`{ user, role, status, login, logout, … }`).
+ */
 export function useAuth() {
-  const [user, setUser] = useState(() => getUser());
-
-  useEffect(() => {
-    const sync = () => setUser(getUser());
-    window.addEventListener("auth-change", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("auth-change", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-
-  return user;
+  return useAuthContext().user;
 }

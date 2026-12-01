@@ -1,0 +1,38 @@
+/*
+ * SmartVocab AI design tokens.
+ * Source of truth: docs/ui-reference/assets/app.css (:root) + CLAUDE_CODE_UI_REDESIGN.md §3.1.
+ * Colour only carries meaning (skill, rating, status) — never decoration.
+ * Loaded after the legacy index.css so these values win over the legacy
+ * --muted / --surface / --danger variables while old pages are migrated.
+ */
+:root {
+  --ink: #1B2430; --ink-2: #3A4656; --muted: #5D6B7A; --subtle: #667380;
+  --paper: #F4F6F8; --surface: #FFFFFF; --sunken: #EEF1F4; --line: #E1E6EC; --line-2: #CBD3DC;
+  --brand-800: #073F2F; --brand-700: #0A5C43; --brand: #0B6E4F; --brand-500: #2E8A6B; --brand-100: #D5EDE3; --brand-50: #ECF7F2;
+  --marigold: #F2A900; --marigold-50: #FFF6DB; --marigold-700: #8A5F00;
+  --meaning: #5B4BDB; --meaning-50: #EEECFC;
+  --spelling: #C8711C; --spelling-50: #FCF1E6;
+  --context: #0E8FA3; --context-50: #E3F4F6;
+  --again: #C93C2C; --again-50: #FBEAE8; --hard: #B7791F; --hard-50: #FBF2E3;
+  --good: #0B6E4F; --good-50: #ECF7F2; --easy: #2563EB; --easy-50: #E8EFFD;
+  --danger: #C93C2C; --danger-text: #B0341F; --danger-50: #FBEAE8; --warning: #B7791F; --warning-50: #FBF2E3; --info: #2563EB; --info-50: #E8EFFD;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-pill: 999px;
+  --shadow-pop: 0 12px 32px -8px rgba(27,36,48,.22), 0 2px 6px rgba(27,36,48,.08);
+  --font-ui: "Fira Sans", system-ui, sans-serif; --font-display: "Lora", Georgia, serif;
+  --sidebar: 248px; --focus: 0 0 0 3px #8CCBB2;
+
+  /* Additions (not in the brief's list, derived from the mockups). */
+  --focus-color: #8CCBB2;
+  --sidebar-rail: 76px;
+  --topbar-h: 64px;
+  --tabbar-h: 64px;
+  --page-pad: 32px;
+  --z-sticky: 10;
+  --z-overlay: 40;
+  --z-popover: 50;
+  --z-toast: 120;
+}
+
+@media (max-width: 767px) {
+  :root { --page-pad: 16px; }
+}

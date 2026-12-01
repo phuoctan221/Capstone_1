@@ -1,0 +1,51 @@
+/* Shared by AppShell and AdminShell. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.side { min-width: 0; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+.content {
+  flex: 1;
+  padding: 28px var(--page-pad) 48px;
+  outline: none;
+}
+.inner { max-width: 1280px; margin: 0 auto; }
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: var(--z-toast);
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.skip:focus { top: 12px; }
+
+/* Legacy admin pages expect their headings flush with the top of the content. */
+.adminContent :global(.sv-page-heading) { margin-top: 0; }
+
+@media (max-width: 1279px) {
+  .shell { grid-template-columns: var(--sidebar-rail) minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .content { padding-top: 20px; padding-bottom: 32px; }
+  .withTabbar .content { padding-bottom: calc(var(--tabbar-h) + 32px); }
+}
+
+/* Keep toasts above the AI chat launcher (and the tab bar on phones). */
+:global(html[data-shell="app"]) { --toast-bottom: 92px; }
+@media (max-width: 767px) {
+  :global(html[data-shell="app"]) { --toast-bottom: calc(var(--tabbar-h) + 84px); }
+  :global(html[data-shell="app"] .sv-chat-widget) { bottom: calc(var(--tabbar-h) + 14px); }
+}

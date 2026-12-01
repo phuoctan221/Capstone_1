@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { fetchVocabularies } from "../services/vocabularyService";
 import { DOMAINS, domainOf, formatApiError } from "../constants/domains";
 import { EmptyState, PageError, PageLoading } from "../components/PageState";
@@ -6,7 +7,10 @@ import { EmptyState, PageError, PageLoading } from "../components/PageState";
 export default function VocabularyPage() {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
-  const [search, setSearch] = useState("");
+  // `?q=` comes from the global search in the top bar (Ctrl+K).
+  const [params] = useSearchParams();
+  const urlQuery = params.get("q") || "";
+  const [search, setSearch] = useState(urlQuery);
   const [domain, setDomain] = useState("");
   const [level, setLevel] = useState("");
   const [page, setPage] = useState(1);
@@ -14,6 +18,11 @@ export default function VocabularyPage() {
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const pageSize = 12;
+
+  useEffect(() => {
+    setSearch(urlQuery);
+    setPage(1);
+  }, [urlQuery]);
 
   useEffect(() => {
     let active = true;

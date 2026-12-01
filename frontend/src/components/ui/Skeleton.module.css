@@ -1,0 +1,16 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--sunken) 0%, #F7F8FA 50%, var(--sunken) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.sm { border-radius: var(--r-sm); }
+.md { border-radius: var(--r-md); }
+.lg { border-radius: var(--r-lg); }
+.pill { border-radius: var(--r-pill); }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}

@@ -1,0 +1,26 @@
+.focus {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.contained {
+  width: 100%;
+  max-width: 1008px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.fallback { padding: 40px 24px; }
+
+@media (max-width: 767px) {
+  .contained { padding: 16px 16px 48px; }
+}

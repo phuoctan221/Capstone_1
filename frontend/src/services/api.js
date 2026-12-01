@@ -1,26 +1,3 @@
-import axios from "axios";
-
-const api = axios.create({ baseURL: "/api" });
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-api.interceptors.response.use(
-  (res) => res,
-  (err) => {
-    if (err.response?.status === 401) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      const isAuthRequest = err.config?.url?.startsWith("/auth/");
-      if (!isAuthRequest && window.location.pathname !== "/login") {
-        window.location.href = "/login";
-      }
-    }
-    return Promise.reject(err);
-  }
-);
-
-export default api;
+// Kept for backwards compatibility: every service imports `./api`.
+// The real instance (env base URL, auth header, 401/403 handling) lives in lib/api.js.
+export { default, API_BASE_URL } from "../lib/api";

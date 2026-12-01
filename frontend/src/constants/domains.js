@@ -1,3 +1,5 @@
+import { normalizeApiError } from "../lib/errors";
+
 export const DOMAINS = [
   { id: "general", label: "General English", subtitle: "Tiếng Anh giao tiếp hằng ngày", glyph: "Aa", tone: "blue" },
   { id: "technology", label: "IT & Technology", subtitle: "Từ vựng công nghệ và kỹ thuật", glyph: "</>", tone: "violet" },
@@ -53,11 +55,13 @@ export function isRecentlyOnline(value, withinMinutes = 5) {
   return diffMs >= 0 && diffMs <= withinMinutes * 60 * 1000;
 }
 
-export function formatApiError(error, fallback = "Không thể tải dữ liệu. Vui lòng thử lại.") {
-  const detail = error?.response?.data?.detail;
-  if (typeof detail === "string" && detail.trim()) return detail;
-  if (Array.isArray(detail)) return detail.map((item) => item.msg).filter(Boolean).join("; ") || fallback;
-  if (!error?.response) return "Không kết nối được backend. Kiểm tra FastAPI và kết nối mạng.";
+export function formatApiError(error, fallback = "Không tải được dữ liệu. Thử lại sau ít phút.") {
+  // Network errors and known backend messages come back in Vietnamese from lib/errors.
+  if (!error?.response) return normalizeApiError(error).message;
+  const detail = error.response.data?.detail;
+  if ((typeof detail === "string" && detail.trim()) || Array.isArray(detail)) {
+    return normalizeApiError(error).message;
+  }
   return fallback;
 }
 
