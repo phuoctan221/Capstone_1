@@ -19,7 +19,11 @@
   justify-content: space-between;
   gap: 16px;
 }
-.actions { display: flex; align-items: center; gap: 8px; }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 .main {
   flex: 1;
@@ -39,5 +43,7 @@
 }
 
 @media (max-width: 767px) {
-  .actions :global(a:first-child) { display: none; }
+  .actions :global(a:first-child) {
+    display: none;
+  }
 }

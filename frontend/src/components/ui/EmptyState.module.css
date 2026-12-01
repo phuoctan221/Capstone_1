@@ -15,9 +15,18 @@
   place-items: center;
   margin-bottom: 6px;
 }
-.brand { background: var(--brand-50); color: var(--brand); }
-.neutral { background: var(--sunken); color: var(--muted); }
-.danger { background: var(--danger-50); color: var(--danger-text); }
+.brand {
+  background: var(--brand-50);
+  color: var(--brand);
+}
+.neutral {
+  background: var(--sunken);
+  color: var(--muted);
+}
+.danger {
+  background: var(--danger-50);
+  color: var(--danger-text);
+}
 
 .title {
   font-size: 18px;

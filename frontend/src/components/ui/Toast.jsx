@@ -37,8 +37,7 @@ export function ToastProvider({ children }) {
 
   const show = useCallback((options) => {
     const id = options.id || `toast-${++counter}`;
-    const duration =
-      options.duration ?? (options.action ? 10_000 : options.tone === "bad" ? 8_000 : 5_000);
+    const duration = options.duration ?? (options.action ? 10_000 : options.tone === "bad" ? 8_000 : 5_000);
     setToasts((list) => {
       const rest = list.filter((toast) => toast.id !== id);
       return [...rest, { tone: "neutral", ...options, id, duration }].slice(-MAX_VISIBLE);

@@ -1,7 +1,22 @@
-.page { display: flex; flex-direction: column; gap: 22px; }
-.head { display: flex; flex-direction: column; gap: 10px; max-width: 100%; }
-.head > * { max-width: 100%; }
-.grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+}
+.head > * {
+  max-width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+}
 
 .focus {
   width: 760px;
@@ -11,8 +26,15 @@
   flex-direction: column;
   gap: 24px;
 }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
 @media (max-width: 1023px) {
-  .grid, .grid2 { grid-template-columns: 1fr; }
+  .grid,
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
 }

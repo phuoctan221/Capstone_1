@@ -26,9 +26,16 @@
   animation: slide 1.1s ease-in-out infinite;
 }
 
-.label { color: var(--muted); font-size: 13.5px; }
+.label {
+  color: var(--muted);
+  font-size: 13.5px;
+}
 
 @keyframes slide {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(260%); }
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
 }

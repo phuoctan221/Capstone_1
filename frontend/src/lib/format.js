@@ -67,6 +67,36 @@ export function formatRelative(value, now = new Date()) {
   return formatDate(date);
 }
 
+/**
+ * Time until a future moment: "ngay bây giờ", "trong 10 phút", "trong 3 giờ",
+ * "ngày mai", "trong 5 ngày", "trong 2 tháng". Past dates -> "đã đến hạn".
+ */
+export function formatFuture(value, now = new Date()) {
+  const date = toDate(value);
+  if (!date) return "";
+  const diffMin = Math.round((date.getTime() - now.getTime()) / 60000);
+  if (diffMin <= 0) return "đã đến hạn";
+  if (diffMin < 1) return "ngay bây giờ";
+  if (diffMin < 60) return `trong ${diffMin} phút`;
+  const hours = Math.round(diffMin / 60);
+  if (hours < 24) return `trong ${hours} giờ`;
+  const days = Math.round(hours / 24);
+  if (days === 1) return "ngày mai";
+  if (days < 45) return `trong ${days} ngày`;
+  return `trong ${Math.round(days / 30)} tháng`;
+}
+
+/** Length of an interval in days -> "10 phút" / "1 ngày" / "3 tháng" (rating buttons). */
+export function formatInterval(days) {
+  if (!isNumber(days)) return "";
+  const value = Number(days);
+  if (value < 1 / 24) return `${Math.max(1, Math.round(value * 24 * 60))} phút`;
+  if (value < 1) return `${Math.round(value * 24)} giờ`;
+  if (value < 45) return `${Math.round(value)} ngày`;
+  if (value < 365) return `${Math.round(value / 30)} tháng`;
+  return `${(value / 365).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} năm`;
+}
+
 /** Greeting by local hour: "Chào buổi sáng" / "Chào buổi chiều" / "Chào buổi tối". */
 export function greeting(now = new Date()) {
   const hour = now.getHours();
@@ -77,7 +107,10 @@ export function greeting(now = new Date()) {
 
 /** "Nguyễn Minh" -> "NM"; "minh" -> "M". */
 export function initials(name) {
-  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (!parts.length) return "?";
   const first = parts[0].charAt(0);
   const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";

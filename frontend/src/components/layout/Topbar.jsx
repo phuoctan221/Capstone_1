@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
-import {
-  Bell,
-  Flame,
-  GraduationCap,
-  LogOut,
-  Search,
-  Settings2,
-  ShieldCheck,
-  Star,
-  User,
-} from "lucide-react";
+import { Bell, Flame, GraduationCap, LogOut, Search, Settings2, ShieldCheck, Star, User } from "lucide-react";
 import Icon from "../ui/Icon";
 import IconButton from "../ui/IconButton";
 import Avatar from "../ui/Avatar";
@@ -19,12 +9,7 @@ import Menu, { MenuHeader, MenuItem, MenuItemCheckbox, MenuSeparator } from "../
 import Logo from "./Logo";
 import { useToast } from "../ui/Toast";
 import { formatNumber } from "../../lib/format";
-import {
-  canNotify,
-  disableReminder,
-  enableReminder,
-  isReminderEnabled,
-} from "../../hooks/useDailyReminder";
+import { canNotify, disableReminder, enableReminder, isReminderEnabled } from "../../hooks/useDailyReminder";
 import styles from "./Topbar.module.css";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
@@ -62,32 +47,32 @@ function GlobalSearch() {
 
   return (
     <>
-    {/* Phones: no room for the box — open the catalogue, which has its own search. */}
-    <IconButton to="/vocabulary" label="Tìm từ vựng" className={styles.searchButton}>
-      <Icon as={Search} />
-    </IconButton>
-    <form role="search" className={styles.search} onSubmit={submit}>
-      <label htmlFor="global-search" className="sr-only">
-        Tìm từ vựng
-      </label>
-      <Icon as={Search} size={16} className={styles.searchIcon} />
-      <input
-        ref={inputRef}
-        id="global-search"
-        type="search"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") event.currentTarget.blur();
-        }}
-        placeholder="Tìm từ vựng, ví dụ, nghĩa…"
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <kbd className={styles.kbd} aria-hidden="true">
-        {IS_MAC ? "⌘ K" : "Ctrl K"}
-      </kbd>
-    </form>
+      {/* Phones: no room for the box — open the catalogue, which has its own search. */}
+      <IconButton to="/vocabulary" label="Tìm từ vựng" className={styles.searchButton}>
+        <Icon as={Search} />
+      </IconButton>
+      <form role="search" className={styles.search} onSubmit={submit}>
+        <label htmlFor="global-search" className="sr-only">
+          Tìm từ vựng
+        </label>
+        <Icon as={Search} size={16} className={styles.searchIcon} />
+        <input
+          ref={inputRef}
+          id="global-search"
+          type="search"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") event.currentTarget.blur();
+          }}
+          placeholder="Tìm từ vựng, ví dụ, nghĩa…"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <kbd className={styles.kbd} aria-hidden="true">
+          {IS_MAC ? "⌘ K" : "Ctrl K"}
+        </kbd>
+      </form>
     </>
   );
 }
@@ -109,7 +94,8 @@ function ReminderMenu() {
     if (!granted) {
       toast.show({
         tone: "warn",
-        message: "Trình duyệt đang chặn thông báo. Cho phép thông báo cho trang này trong cài đặt trình duyệt rồi bật lại.",
+        message:
+          "Trình duyệt đang chặn thông báo. Cho phép thông báo cho trang này trong cài đặt trình duyệt rồi bật lại.",
       });
     }
   };
@@ -157,14 +143,28 @@ function AccountMenu({ user, caption, isAdmin, variant, onLogout }) {
         {caption && <span className={styles.menuSub}>{caption}</span>}
       </MenuHeader>
       {variant === "admin" ? (
-        <MenuItem to="/dashboard" icon={GraduationCap}>Giao diện học viên</MenuItem>
+        <MenuItem to="/dashboard" icon={GraduationCap}>
+          Giao diện học viên
+        </MenuItem>
       ) : (
-        isAdmin && <MenuItem to="/admin" icon={ShieldCheck}>Trang quản trị</MenuItem>
+        isAdmin && (
+          <MenuItem to="/admin" icon={ShieldCheck}>
+            Trang quản trị
+          </MenuItem>
+        )
       )}
-      <MenuItem to="/profile" icon={User}>Hồ sơ</MenuItem>
-      {variant !== "admin" && <MenuItem to="/settings/learning" icon={Settings2}>Cài đặt học tập</MenuItem>}
+      <MenuItem to="/profile" icon={User}>
+        Hồ sơ
+      </MenuItem>
+      {variant !== "admin" && (
+        <MenuItem to="/settings/learning" icon={Settings2}>
+          Cài đặt học tập
+        </MenuItem>
+      )}
       <MenuSeparator />
-      <MenuItem icon={LogOut} tone="danger" onSelect={onLogout}>Đăng xuất</MenuItem>
+      <MenuItem icon={LogOut} tone="danger" onSelect={onLogout}>
+        Đăng xuất
+      </MenuItem>
     </Menu>
   );
 }

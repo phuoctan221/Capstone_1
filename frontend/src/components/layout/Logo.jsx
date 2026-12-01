@@ -10,7 +10,9 @@ import styles from "./Logo.module.css";
 export default function Logo({ to = "/", subtitle, compact = false, inverted = false, className }) {
   const content = (
     <>
-      <span className={styles.mark} aria-hidden="true">S</span>
+      <span className={styles.mark} aria-hidden="true">
+        S
+      </span>
       <span className={clsx(styles.text, compact && "sr-only")}>
         <b>SmartVocab</b>
         {subtitle && <span className={styles.subtitle}>{subtitle}</span>}

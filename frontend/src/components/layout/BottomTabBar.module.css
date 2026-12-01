@@ -1,4 +1,6 @@
-.tabbar { display: none; }
+.tabbar {
+  display: none;
+}
 
 @media (max-width: 767px) {
   .tabbar {
@@ -28,9 +30,15 @@
   font-weight: 500;
   text-decoration: none;
 }
-.tab:focus-visible { outline-offset: -3px; }
-.active { color: var(--brand-700); }
-.active .iconWrap { background: var(--brand-50); }
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+.active {
+  color: var(--brand-700);
+}
+.active .iconWrap {
+  background: var(--brand-50);
+}
 
 .iconWrap {
   position: relative;
@@ -56,4 +64,9 @@
   text-align: center;
 }
 
-.label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

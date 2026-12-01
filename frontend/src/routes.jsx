@@ -55,6 +55,9 @@ const AdminDomainsPage = lazy(() => import("./pages/AdminDomainsPage"));
 const AdminLessonsPage = lazy(() => import("./pages/AdminLessonsPage"));
 const AdminExercisesPage = lazy(() => import("./pages/AdminExercisesPage"));
 
+// Component showcase — compiled out of production builds.
+const UiShowcase = import.meta.env.DEV ? lazy(() => import("./features/dev/UiShowcase")) : null;
+
 /** Old URL -> new URL, keeping the query string (e.g. `?story=…`). */
 function MovedTo({ to }) {
   const { search, hash } = useLocation();
@@ -132,6 +135,12 @@ export default function AppRoutes() {
           <Route path="*" element={<NotFoundPage inShell />} />
         </Route>
       </Route>
+
+      {UiShowcase && (
+        <Route element={<FocusLayout contained />}>
+          <Route path="/__ui" element={<UiShowcase />} />
+        </Route>
+      )}
 
       {/* Old URLs */}
       <Route path="/flashcards" element={<MovedTo to="/review/flashcards" />} />

@@ -19,8 +19,12 @@
   padding: 28px 24px 64px;
 }
 
-.fallback { padding: 40px 24px; }
+.fallback {
+  padding: 40px 24px;
+}
 
 @media (max-width: 767px) {
-  .contained { padding: 16px 16px 48px; }
+  .contained {
+    padding: 16px 16px 48px;
+  }
 }

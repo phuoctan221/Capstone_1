@@ -19,7 +19,10 @@ const KNOWN_DETAILS = {
   "Account is locked": ["account_locked", LOCKED_MESSAGE],
   "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.": ["account_locked", LOCKED_MESSAGE],
   "Admin privileges required": ["forbidden", "Thao tác này chỉ dành cho quản trị viên."],
-  "Invalid, expired, or locked verification code": ["otp_invalid", "Mã xác minh không đúng, đã hết hạn hoặc bị khóa. Yêu cầu mã mới rồi thử lại."],
+  "Invalid, expired, or locked verification code": [
+    "otp_invalid",
+    "Mã xác minh không đúng, đã hết hạn hoặc bị khóa. Yêu cầu mã mới rồi thử lại.",
+  ],
   "Ten hien thi phai tu 3 den 30 ky tu": ["validation", "Tên hiển thị phải có từ 3 đến 30 ký tự."],
   "Linh vuc quan tam khong hop le": ["validation", "Lĩnh vực quan tâm không hợp lệ. Chọn lại từ danh sách."],
   "Vui long chon it nhat mot linh vuc quan tam": ["validation", "Chọn ít nhất một lĩnh vực quan tâm."],

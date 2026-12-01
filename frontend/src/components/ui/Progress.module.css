@@ -1,0 +1,65 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+}
+.ring svg circle {
+  transition: stroke-dashoffset 0.4s ease;
+}
+.ringText {
+  position: relative;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+}
+.sm {
+  height: 6px;
+}
+.md {
+  height: 8px;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.segments {
+  flex: 1;
+  min-width: 80px;
+  height: 10px;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--sunken);
+}
+.segment {
+  flex: 1;
+  background: var(--sunken);
+}
+.done {
+  background: var(--brand);
+}
+.miss {
+  background: var(--again);
+}
+.current {
+  background: var(--brand-100);
+}
+.todo {
+  background: #e4e9ee;
+}

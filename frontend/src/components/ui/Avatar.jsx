@@ -29,11 +29,7 @@ export default function Avatar({ user, size = "md", tone = "brand", alt, classNa
       aria-label={alt}
       aria-hidden={alt ? undefined : true}
     >
-      {src && !failed ? (
-        <img src={src} alt="" onError={() => setFailed(true)} />
-      ) : (
-        initials(name)
-      )}
+      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials(name)}
     </span>
   );
 }

@@ -8,14 +8,39 @@
   font-weight: 600;
   line-height: 1;
 }
-.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-.sm { width: 30px; height: 30px; font-size: 12px; }
-.md { width: 36px; height: 36px; font-size: 13px; }
-.lg { width: 56px; height: 56px; font-size: 18px; }
+.sm {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+.md {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+.lg {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
 
 /* Gradients from the mockups; the darker end keeps white initials ≥ 4.5:1. */
-.brand { background: linear-gradient(135deg, #5FA88A, #0B6E4F); }
-.meaning { background: linear-gradient(135deg, #8E82E8, #4B3CC4); }
-.spelling { background: linear-gradient(135deg, #D9945A, #9A5513); }
-.context { background: linear-gradient(135deg, #4BB0BE, #0A6B7A); }
+.brand {
+  background: linear-gradient(135deg, #5fa88a, #0b6e4f);
+}
+.meaning {
+  background: linear-gradient(135deg, #8e82e8, #4b3cc4);
+}
+.spelling {
+  background: linear-gradient(135deg, #d9945a, #9a5513);
+}
+.context {
+  background: linear-gradient(135deg, #4bb0be, #0a6b7a);
+}

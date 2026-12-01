@@ -18,7 +18,6 @@ const IconButton = forwardRef(function IconButton(
   ref,
 ) {
   if (!label && import.meta.env.DEV) {
-    // eslint-disable-next-line no-console
     console.warn("IconButton requires a `label` for screen readers.");
   }
   const classes = clsx(styles.iconButton, styles[variant], styles[size], className);

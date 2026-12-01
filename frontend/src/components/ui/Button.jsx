@@ -87,14 +87,7 @@ const Button = forwardRef(function Button(
   }
 
   return (
-    <button
-      ref={ref}
-      type={type}
-      className={classes}
-      disabled={inactive}
-      aria-busy={loading || undefined}
-      {...rest}
-    >
+    <button ref={ref} type={type} className={classes} disabled={inactive} aria-busy={loading || undefined} {...rest}>
       {content}
     </button>
   );

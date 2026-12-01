@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import Icon from "./Icon";
@@ -14,7 +6,8 @@ import styles from "./Menu.module.css";
 
 const MenuContext = createContext({ close: () => {} });
 
-const ITEM_SELECTOR = '[role="menuitem"]:not([aria-disabled="true"]),[role="menuitemcheckbox"]:not([aria-disabled="true"])';
+const ITEM_SELECTOR =
+  '[role="menuitem"]:not([aria-disabled="true"]),[role="menuitemcheckbox"]:not([aria-disabled="true"])';
 
 /**
  * Dropdown menu (WAI-ARIA menu button pattern).
@@ -112,6 +105,7 @@ export default function Menu({ trigger, label, align = "end", className, childre
             id={menuId}
             ref={menuRef}
             role="menu"
+            tabIndex={-1}
             aria-label={label}
             className={clsx(styles.menu, styles[align], className)}
             onKeyDown={onMenuKeyDown}

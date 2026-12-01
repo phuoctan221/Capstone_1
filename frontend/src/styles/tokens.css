@@ -6,23 +6,57 @@
  * --muted / --surface / --danger variables while old pages are migrated.
  */
 :root {
-  --ink: #1B2430; --ink-2: #3A4656; --muted: #5D6B7A; --subtle: #667380;
-  --paper: #F4F6F8; --surface: #FFFFFF; --sunken: #EEF1F4; --line: #E1E6EC; --line-2: #CBD3DC;
-  --brand-800: #073F2F; --brand-700: #0A5C43; --brand: #0B6E4F; --brand-500: #2E8A6B; --brand-100: #D5EDE3; --brand-50: #ECF7F2;
-  --marigold: #F2A900; --marigold-50: #FFF6DB; --marigold-700: #8A5F00;
-  --meaning: #5B4BDB; --meaning-50: #EEECFC;
-  --spelling: #C8711C; --spelling-50: #FCF1E6;
-  --context: #0E8FA3; --context-50: #E3F4F6;
-  --again: #C93C2C; --again-50: #FBEAE8; --hard: #B7791F; --hard-50: #FBF2E3;
-  --good: #0B6E4F; --good-50: #ECF7F2; --easy: #2563EB; --easy-50: #E8EFFD;
-  --danger: #C93C2C; --danger-text: #B0341F; --danger-50: #FBEAE8; --warning: #B7791F; --warning-50: #FBF2E3; --info: #2563EB; --info-50: #E8EFFD;
-  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-pill: 999px;
-  --shadow-pop: 0 12px 32px -8px rgba(27,36,48,.22), 0 2px 6px rgba(27,36,48,.08);
-  --font-ui: "Fira Sans", system-ui, sans-serif; --font-display: "Lora", Georgia, serif;
-  --sidebar: 248px; --focus: 0 0 0 3px #8CCBB2;
+  --ink: #1b2430;
+  --ink-2: #3a4656;
+  --muted: #5d6b7a;
+  --subtle: #667380;
+  --paper: #f4f6f8;
+  --surface: #ffffff;
+  --sunken: #eef1f4;
+  --line: #e1e6ec;
+  --line-2: #cbd3dc;
+  --brand-800: #073f2f;
+  --brand-700: #0a5c43;
+  --brand: #0b6e4f;
+  --brand-500: #2e8a6b;
+  --brand-100: #d5ede3;
+  --brand-50: #ecf7f2;
+  --marigold: #f2a900;
+  --marigold-50: #fff6db;
+  --marigold-700: #8a5f00;
+  --meaning: #5b4bdb;
+  --meaning-50: #eeecfc;
+  --spelling: #c8711c;
+  --spelling-50: #fcf1e6;
+  --context: #0e8fa3;
+  --context-50: #e3f4f6;
+  --again: #c93c2c;
+  --again-50: #fbeae8;
+  --hard: #b7791f;
+  --hard-50: #fbf2e3;
+  --good: #0b6e4f;
+  --good-50: #ecf7f2;
+  --easy: #2563eb;
+  --easy-50: #e8effd;
+  --danger: #c93c2c;
+  --danger-text: #b0341f;
+  --danger-50: #fbeae8;
+  --warning: #b7791f;
+  --warning-50: #fbf2e3;
+  --info: #2563eb;
+  --info-50: #e8effd;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --shadow-pop: 0 12px 32px -8px rgba(27, 36, 48, 0.22), 0 2px 6px rgba(27, 36, 48, 0.08);
+  --font-ui: "Fira Sans", system-ui, sans-serif;
+  --font-display: "Lora", Georgia, serif;
+  --sidebar: 248px;
+  --focus: 0 0 0 3px #8ccbb2;
 
   /* Additions (not in the brief's list, derived from the mockups). */
-  --focus-color: #8CCBB2;
+  --focus-color: #8ccbb2;
   --sidebar-rail: 76px;
   --topbar-h: 64px;
   --tabbar-h: 64px;
@@ -34,5 +68,7 @@
 }
 
 @media (max-width: 767px) {
-  :root { --page-pad: 16px; }
+  :root {
+    --page-pad: 16px;
+  }
 }

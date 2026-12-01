@@ -1,0 +1,82 @@
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 160px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md .row {
+  grid-template-columns: 78px 1fr 34px;
+  font-size: 13.5px;
+}
+.label {
+  white-space: nowrap;
+}
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+.md .bar {
+  height: 8px;
+  border-radius: 4px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.meaning .bar i {
+  background: var(--meaning);
+}
+.spelling .bar i {
+  background: var(--spelling);
+}
+.context .bar i {
+  background: var(--context);
+}
+.value {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.highlight .label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tri {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+.tri i {
+  display: block;
+  width: 6px;
+  border-radius: 2px;
+}
+.tri-meaning {
+  background: var(--meaning);
+}
+.tri-spelling {
+  background: var(--spelling);
+}
+.tri-context {
+  background: var(--context);
+}
+.low {
+  opacity: 0.35;
+}

@@ -1,0 +1,44 @@
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.icon {
+  flex: none;
+  margin-top: 1px;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.title {
+  font-weight: 600;
+}
+.action {
+  flex: none;
+  align-self: center;
+}
+
+.info {
+  background: var(--info-50);
+  color: #1e3a8a;
+}
+.ok {
+  background: var(--good-50);
+  color: var(--brand-800);
+}
+.warn {
+  background: var(--warning-50);
+  color: #6b4a0f;
+}
+.bad {
+  background: var(--danger-50);
+  color: #7f2219;
+}
