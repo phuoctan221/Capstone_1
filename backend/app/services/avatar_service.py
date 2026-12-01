@@ -4,9 +4,9 @@ from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
 
-from app.core.config import BASE_DIR, settings
+from app.core.config import UPLOAD_DIR, settings
 
-AVATAR_DIR = BASE_DIR / "uploads" / "avatars"
+AVATAR_DIR = UPLOAD_DIR / "avatars"
 _ALLOWED = {
     "image/png": (b"\x89PNG\r\n\x1a\n", ".png"),
     "image/jpeg": (b"\xff\xd8\xff", ".jpg"),
