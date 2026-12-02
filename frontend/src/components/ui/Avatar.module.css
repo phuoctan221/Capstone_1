@@ -33,14 +33,14 @@
 
 /* Gradients from the mockups; the darker end keeps white initials ≥ 4.5:1. */
 .brand {
-  background: linear-gradient(135deg, #5fa88a, #0b6e4f);
+  background: linear-gradient(135deg, #2e8a6b, #0a5c43);
 }
 .meaning {
-  background: linear-gradient(135deg, #8e82e8, #4b3cc4);
+  background: linear-gradient(135deg, #6f62e0, #3f31b0);
 }
 .spelling {
-  background: linear-gradient(135deg, #d9945a, #9a5513);
+  background: linear-gradient(135deg, #b86f2c, #8a4b0f);
 }
 .context {
-  background: linear-gradient(135deg, #4bb0be, #0a6b7a);
+  background: linear-gradient(135deg, #1f97a8, #0a5f6c);
 }

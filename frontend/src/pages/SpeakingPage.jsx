@@ -5,6 +5,9 @@ import PronunciationPreview from "../components/PronunciationPreview";
 import SpeakingFeedback from "../components/SpeakingFeedback";
 import CustomSpeakingWords from "../components/CustomSpeakingWords";
 import "./SpeakingPage.css";
+import PageHeader from "../components/ui/PageHeader";
+import Pill from "../components/ui/Pill";
+import Callout from "../components/ui/Callout";
 
 function errorText(error) {
   const detail = error.response?.data?.detail;
@@ -129,8 +132,12 @@ export default function SpeakingPage() {
   const result = exercise?.results?.[index];
   const filteredWords = words.filter(w => searchText(`${w.word} ${w.meaning}`).includes(searchText(query)));
   return <section className="speaking-page">
-    <h1>Luyện nói</h1>
-    <p>Luyện phát âm từ đã học hoặc thêm từ bạn muốn luyện.</p>
+    <PageHeader
+      title="Luyện phát âm"
+      lead="Luyện phát âm từ đã học hoặc thêm từ bạn muốn luyện."
+      meta={<Pill tone="outline">Beta · Tính năng mở rộng · ngoài MVP</Pill>}
+    />
+    <Callout tone="info">Điểm phát âm do dịch vụ chấm tự động tính và không thay đổi điểm Mastery hay lịch ôn FSRS.</Callout>
     {error && <p role="alert" className="speaking-error">{error}</p>}
     {!exercise ? <div className="speaking-card">
       <h2>1. Chọn nội dung luyện tập</h2>

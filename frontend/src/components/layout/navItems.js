@@ -12,6 +12,7 @@ import {
   Mic,
   Repeat2,
   Sparkles,
+  Upload,
   Users,
   Library,
 } from "lucide-react";
@@ -60,6 +61,7 @@ export const ADMIN_NAV = [
       { to: "/admin/users", label: "Người dùng", icon: Users },
       { to: "/admin/vocabulary", label: "Từ vựng", icon: Database },
       { to: "/admin/domains", label: "Lĩnh vực", icon: Layers },
+      { to: "/admin/import", label: "Nhập dữ liệu", icon: Upload },
       { to: "/admin/lessons", label: "Bài học", icon: Library },
       { to: "/admin/exercises", label: "Câu hỏi", icon: ListChecks },
     ],

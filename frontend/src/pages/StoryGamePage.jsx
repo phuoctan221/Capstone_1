@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import "./StoryGamePage.css";
+import PageHeader from "../components/ui/PageHeader";
+import Pill from "../components/ui/Pill";
+import Callout from "../components/ui/Callout";
 
 const TOPICS = { daily: "Đời sống", work: "Công việc", travel: "Du lịch", school: "Trường học", technology: "Công nghệ" };
 const TONES = { warm: "Ấm áp", funny: "Hài hước", serious: "Nghiêm túc", adventure: "Phiêu lưu" };
@@ -109,7 +112,12 @@ export default function StoryGamePage() {
   const filtered = words.filter(w => normalize(`${w.word} ${w.meaning}`).includes(normalize(query)));
 
   return <div className="story-game">
-    <div className="story-page-heading"><div><h1>Game học tiếng Anh</h1><p>Biến từ quen thành một câu chuyện mới.</p></div><span className="story-mode-label">Đọc, khám phá, ghi nhớ</span></div>
+    <PageHeader
+      title="Truyện AI"
+      lead="Biến những từ bạn đã học thành một câu chuyện ngắn, rồi trả lời 3 câu hỏi để ghi nhớ."
+      meta={<Pill tone="outline">Beta · Tính năng mở rộng · ngoài MVP</Pill>}
+    />
+    <Callout tone="info" title="Nội dung do AI tạo">Truyện và giải thích được tạo tự động nên có thể chưa chính xác. Kết quả ở đây không thay đổi điểm Mastery hay lịch ôn FSRS.</Callout>
     <nav className="story-tabs" aria-label="Game">
       <button type="button" className={!historyView ? "active" : ""} disabled={busy} onClick={() => setParams(storyId ? { story: storyId } : {})}><BookIcon />AI Story</button>
       <button type="button" className={historyView ? "active" : ""} disabled={busy} onClick={() => setParams({ view: "history" })}>Lịch sử truyện</button>

@@ -6,8 +6,8 @@ import {
   RequireNotOnboarded,
   RequireOnboarded,
   RequireRole,
-  RootRedirect,
 } from "./auth/guards";
+import { useAuth } from "./auth/AuthProvider";
 import AppShell from "./components/layout/AppShell";
 import BareLayout from "./components/layout/BareLayout";
 import FocusLayout from "./components/layout/FocusLayout";
@@ -17,14 +17,15 @@ import NotFoundPage from "./features/system/NotFoundPage";
 // Every screen is its own chunk; areas (public, learner, focus, admin, extended)
 // load only when visited. Existing pages are reused until their phase rebuilds them.
 
-// Public
-const LoginPage = lazy(() => import("./pages/LoginPage"));
-const RegisterPage = lazy(() => import("./pages/RegisterPage"));
-const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
+// Public (Phase 4)
+const LandingPage = lazy(() => import("./features/public/LandingPage"));
+const LoginPage = lazy(() => import("./features/public/LoginPage"));
+const RegisterPage = lazy(() => import("./features/public/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("./features/public/ForgotPasswordPage"));
 
-// Onboarding
-const OnboardingLevelPage = lazy(() => import("./pages/OnboardingLevelPage"));
-const OnboardingInterestsPage = lazy(() => import("./pages/OnboardingInterestsPage"));
+// Onboarding + placement (Beta)
+const OnboardingPage = lazy(() => import("./features/onboarding/OnboardingPage"));
+const PlacementTestPage = lazy(() => import("./features/onboarding/PlacementTestPage"));
 
 // Learner (Phase 3)
 const DashboardPage = lazy(() => import("./features/dashboard/DashboardPage"));
@@ -41,7 +42,6 @@ const SessionPage = lazy(() => import("./features/learn/SessionPage"));
 const SessionSummaryPage = lazy(() => import("./features/learn/SessionSummaryPage"));
 const FlashcardsPage = lazy(() => import("./features/review/FlashcardsPage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
-const AssessmentPage = lazy(() => import("./pages/AssessmentPage"));
 
 // Extended (Beta, outside the MVP)
 const StoryGamePage = lazy(() => import("./pages/StoryGamePage"));
@@ -49,11 +49,12 @@ const SpeakingPage = lazy(() => import("./pages/SpeakingPage"));
 
 // Admin
 const AdminShell = lazy(() => import("./components/layout/AdminShell"));
-const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
-const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage"));
+const AdminDashboardPage = lazy(() => import("./features/admin/AdminDashboardPage"));
+const AdminUsersPage = lazy(() => import("./features/admin/AdminUsersPage"));
 const AdminUserDetailPage = lazy(() => import("./pages/AdminUserDetailPage"));
-const AdminVocabularyPage = lazy(() => import("./pages/AdminPage"));
-const AdminDomainsPage = lazy(() => import("./pages/AdminDomainsPage"));
+const AdminVocabularyPage = lazy(() => import("./features/admin/AdminVocabularyPage"));
+const AdminDomainsPage = lazy(() => import("./features/admin/AdminDomainsPage"));
+const AdminImportPage = lazy(() => import("./features/admin/AdminImportPage"));
 const AdminLessonsPage = lazy(() => import("./pages/AdminLessonsPage"));
 const AdminExercisesPage = lazy(() => import("./pages/AdminExercisesPage"));
 
@@ -76,6 +77,18 @@ function LessonMoved() {
   return <Navigate to={`/learn?${query}`} replace />;
 }
 
+/** /placement: open the level test for the learner's first domain, one level above the current one. */
+function PlacementEntry() {
+  const { user } = useAuth();
+  const interests = (user?.interests || []).filter(Boolean);
+  const domains = interests.length ? interests : ["general"];
+  const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const current = levels.indexOf(user?.learning_level || "A1");
+  const target = levels[Math.min(current + 1, levels.length - 1)].toLowerCase();
+  const query = new URLSearchParams({ placement: "1", skip: "1", domains: domains.join(","), return: "/dashboard" });
+  return <Navigate to={`/assessments/${domains[0]}/${target}?${query}`} replace />;
+}
+
 /** Learners opening an admin URL keep their navigation and see the 403 page. */
 const forbidden = (
   <AppShell>
@@ -86,11 +99,10 @@ const forbidden = (
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<RootRedirect />} />
-
-      {/* Guests only */}
+      {/* Guests only; signed-in users go to their home */}
       <Route element={<RedirectIfAuthed />}>
         <Route element={<BareLayout />}>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -101,9 +113,9 @@ export default function AppRoutes() {
         {/* Onboarding (SCR-04): learners with onboarded=false */}
         <Route element={<RequireNotOnboarded />}>
           <Route element={<BareLayout />}>
-            <Route path="/onboarding" element={<Navigate to="/onboarding/level" replace />} />
-            <Route path="/onboarding/level" element={<OnboardingLevelPage />} />
-            <Route path="/onboarding/interests" element={<OnboardingInterestsPage />} />
+            <Route path="/onboarding" element={<OnboardingPage />} />
+            <Route path="/onboarding/level" element={<Navigate to="/onboarding" replace />} />
+            <Route path="/onboarding/interests" element={<Navigate to="/onboarding" replace />} />
           </Route>
         </Route>
 
@@ -125,11 +137,12 @@ export default function AppRoutes() {
             <Route path="/learn/session/:sessionId" element={<SessionPage />} />
             <Route path="/learn/session/:sessionId/summary" element={<SessionSummaryPage />} />
             <Route path="/review/flashcards" element={<FlashcardsPage />} />
+            <Route path="/assessments/:domain/:level" element={<PlacementTestPage />} />
+            <Route path="/placement" element={<PlacementEntry />} />
           </Route>
 
           <Route element={<FocusLayout contained />}>
             <Route path="/lessons/:lessonId/quiz" element={<QuizPage />} />
-            <Route path="/assessments/:domain/:level" element={<AssessmentPage />} />
           </Route>
         </Route>
 
@@ -146,6 +159,7 @@ export default function AppRoutes() {
           <Route path="users/:id" element={<AdminUserDetailPage />} />
           <Route path="vocabulary" element={<AdminVocabularyPage />} />
           <Route path="domains" element={<AdminDomainsPage />} />
+          <Route path="import" element={<AdminImportPage />} />
           <Route path="lessons" element={<AdminLessonsPage />} />
           <Route path="exercises" element={<AdminExercisesPage />} />
           <Route path="*" element={<NotFoundPage inShell />} />

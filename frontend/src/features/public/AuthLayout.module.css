@@ -1,0 +1,41 @@
+.auth { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; background: var(--surface); }
+
+.art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 44px 56px;
+  background: var(--brand-800);
+  color: #fff;
+  overflow: hidden;
+}
+.entry { max-width: 520px; }
+.hw { font-family: var(--font-display); font-size: 86px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.meta { display: flex; align-items: center; gap: 16px; margin-top: 10px; color: #BFE0D2; font-size: 19px; }
+.meta em { font-family: var(--font-display); }
+.cefr { background: #fff; color: var(--brand-800); }
+.meaning { margin-top: 22px; font-size: 20px; line-height: 1.5; color: #E8F4EE; }
+.skills { list-style: none; margin: 34px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-width: 380px; }
+.skills li { display: grid; grid-template-columns: 90px 1fr 32px; align-items: center; gap: 12px; color: #DCEFE6; font-size: 14px; }
+.skills b { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; }
+.note { color: #A9CFC0; font-size: 13px; }
+
+.formSide { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; outline: none; }
+.mobileLogo { display: none; align-self: flex-start; margin-bottom: 28px; }
+.form { width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 18px; }
+.head { margin-bottom: 4px; }
+.title { font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.2; }
+.lead { margin-top: 6px; color: var(--muted); font-size: 15px; }
+.footer { text-align: center; color: var(--ink-2); font-size: 14px; }
+.footer a { font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .auth { grid-template-columns: 1fr; }
+  .art { display: none; }
+  .mobileLogo { display: block; }
+  .formSide { justify-content: flex-start; padding-top: 28px; }
+}
