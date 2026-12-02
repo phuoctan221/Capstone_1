@@ -17,7 +17,8 @@ from app.db.mongodb import get_database
 from app.services import lesson_service
 from app.services.db_tx import run_in_transaction
 from app.services.exercise_service import grade as grade_exercise
-from app.services.fsrs_service import new_card_state
+from app.services.exercise_fsrs import rating_from_exercise
+from app.services.fsrs_service import new_card_state, schedule_review
 from app.services.mastery_service import (
     DEFAULT_MASTERY,
     SKILLS,
@@ -154,6 +155,9 @@ async def process_answer(
         selector = {"user_id": user_id, "vocabulary_id": vocabulary_id}
         state = await db[STATES].find_one(selector, session=session)
         old_mastery = (state or {}).get("mastery", DEFAULT_MASTERY)
+        score_before = (
+            float(old_mastery.get(skill, 0) or 0) if skill in SKILLS_SET else None
+        )
         mastery = (
             update_skill(
                 old_mastery,
@@ -169,26 +173,57 @@ async def process_answer(
             (state or {}).get("fsrs")
             or new_card_state(now)
         )
-        await db[STATES].update_one(
-            selector,
-            {
-                "$set": {
-                    "mastery": mastery,
-                    "updated_at": now,
-                    "last_attempt_at": now,
-                    "last_skill": skill,
-                },
-                "$setOnInsert": {
+        # Default: an answer does not reschedule FSRS; report the current due date.
+        next_review_at = fsrs_state.get("due_at")
+        next_review_scheduled = False
+        fsrs_rating = None
+        set_fields = {
+            "mastery": mastery,
+            "updated_at": now,
+            "last_attempt_at": now,
+            "last_skill": skill,
+        }
+        on_insert = {
+            "user_id": user_id,
+            "vocabulary_id": vocabulary_id,
+            "fsrs": fsrs_state,
+            "review_count": 0,
+            "started_at": now,
+        }
+        increments: dict = {}
+        if settings.AUTO_FSRS_FROM_EXERCISE and skill in SKILLS_SET:
+            fsrs_rating = rating_from_exercise(
+                correct,
+                hint_used,
+                response_time_ms,
+                easy_ms=settings.AUTO_FSRS_EASY_MS,
+                slow_ms=settings.AUTO_FSRS_SLOW_MS,
+            )
+            calculated = schedule_review(fsrs_state.get("card_json"), fsrs_rating, now)
+            set_fields["fsrs"] = calculated["state"]
+            on_insert.pop("fsrs")
+            on_insert.pop("review_count")
+            increments["review_count"] = 1
+            next_review_at = calculated["state"].get("due_at")
+            next_review_scheduled = True
+            await db[REVIEWS].insert_one(
+                {
+                    "review_id": f"exercise:{attempt_id}",
                     "user_id": user_id,
                     "vocabulary_id": vocabulary_id,
-                    "fsrs": fsrs_state,
-                    "review_count": 0,
-                    "started_at": now,
+                    "rating": fsrs_rating,
+                    "reviewed_at": now,
+                    "review_log_json": calculated["log_json"],
+                    "retrievability": calculated["retrievability"],
+                    "source": "exercise",
+                    "attempt_id": attempt_id,
                 },
-            },
-            upsert=True,
-            session=session,
-        )
+                session=session,
+            )
+        update_doc = {"$set": set_fields, "$setOnInsert": on_insert}
+        if increments:
+            update_doc["$inc"] = increments
+        await db[STATES].update_one(selector, update_doc, upsert=True, session=session)
 
         user = await db[USERS].find_one({"_id": user_id}, session=session)
         if not user:
@@ -228,6 +263,12 @@ async def process_answer(
             "level": level_from_xp(xp),
             "streak": streak,
             "answered_at": now,
+            # UI feedback fields (NFR07); additive, older clients ignore them.
+            "score_before": score_before,
+            "score_after": mastery.get(skill) if skill in SKILLS_SET else None,
+            "next_review_at": next_review_at,
+            "next_review_scheduled": next_review_scheduled,
+            "fsrs_rating": fsrs_rating,
         }
         await db[ATTEMPTS].insert_one(
             {
@@ -582,8 +623,100 @@ async def get_assessment_status(user_id: str) -> dict:
     return {"user_id": user_id, "domains": domains}
 
 
-async def get_history(user_id: str, limit: int = 50) -> dict:
+def _history_answer(attempt: dict) -> dict:
+    stored = attempt.get("result") or {}
+    return {
+        "type": "answer",
+        "id": attempt.get("attempt_id"),
+        "session_id": attempt.get("session_id"),
+        "vocabulary_id": attempt.get("vocabulary_id"),
+        "skill": attempt.get("skill"),
+        "is_correct": bool(attempt.get("is_correct")),
+        "submitted_answer": attempt.get("submitted_answer"),
+        "answered_at": attempt.get("answered_at"),
+        # Additive fields for the history screen (SCR-20).
+        "correct_answer": attempt.get("correct_answer"),
+        "error_type": attempt.get("error_type"),
+        "response_time_ms": attempt.get("response_time_ms"),
+        "hint_used": bool(attempt.get("hint_used")),
+        "xp_gained": stored.get("xp_gained"),
+        "domain": attempt.get("domain"),
+        "score_before": stored.get("score_before"),
+        "score_after": stored.get("score_after"),
+    }
+
+
+async def _attach_words(items: list[dict]) -> None:
+    """Add word/meaning/level (and domain when missing) to history rows."""
+    ids = {
+        item["vocabulary_id"]
+        for item in items
+        if item.get("vocabulary_id") and ObjectId.is_valid(item["vocabulary_id"])
+    }
+    if not ids:
+        return
     db = get_database()
+    vocab = {
+        str(doc["_id"]): doc
+        async for doc in db[VOCAB].find(
+            {"_id": {"$in": [ObjectId(value) for value in ids]}},
+            {"word": 1, "meaning": 1, "level": 1, "domain": 1, "topic": 1},
+        )
+    }
+    for item in items:
+        doc = vocab.get(item.get("vocabulary_id"))
+        if not doc:
+            continue
+        item["word"] = doc.get("word")
+        item["meaning"] = doc.get("meaning")
+        item["level"] = doc.get("level")
+        if not item.get("domain"):
+            item["domain"] = domain_for_topic(doc.get("domain") or doc.get("topic"))
+
+
+async def get_history(
+    user_id: str,
+    limit: int = 50,
+    *,
+    skip: int = 0,
+    kind: str | None = None,
+    skill: str | None = None,
+    result: str | None = None,
+    domain: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+) -> dict:
+    db = get_database()
+
+    # Filtered/paged answer history (history screen). The default call below keeps
+    # the original merged answers + reviews contract.
+    if kind == "answer":
+        query: dict = {"user_id": user_id}
+        if skill in SKILLS_SET:
+            query["skill"] = skill
+        if result in ("correct", "wrong"):
+            query["is_correct"] = result == "correct"
+        if domain:
+            query["domain"] = domain_for_topic(domain)
+        if date_from or date_to:
+            window: dict = {}
+            if date_from:
+                window["$gte"] = date_from
+            if date_to:
+                window["$lt"] = date_to
+            query["answered_at"] = window
+        total = await db[ATTEMPTS].count_documents(query)
+        items = [
+            _history_answer(attempt)
+            async for attempt in db[ATTEMPTS]
+            .find(query)
+            .sort("answered_at", -1)
+            .skip(skip)
+            .limit(limit)
+        ]
+        await _attach_words(items)
+        return {"items": items, "limit": limit, "skip": skip, "total": total}
+
     items: list[dict] = []
     async for attempt in (
         db[ATTEMPTS]
@@ -591,18 +724,7 @@ async def get_history(user_id: str, limit: int = 50) -> dict:
         .sort("answered_at", -1)
         .limit(limit)
     ):
-        items.append(
-            {
-                "type": "answer",
-                "id": attempt.get("attempt_id"),
-                "session_id": attempt.get("session_id"),
-                "vocabulary_id": attempt.get("vocabulary_id"),
-                "skill": attempt.get("skill"),
-                "is_correct": bool(attempt.get("is_correct")),
-                "submitted_answer": attempt.get("submitted_answer"),
-                "answered_at": attempt.get("answered_at"),
-            }
-        )
+        items.append(_history_answer(attempt))
     async for review in (
         db[REVIEWS]
         .find({"user_id": user_id})
@@ -619,7 +741,90 @@ async def get_history(user_id: str, limit: int = 50) -> dict:
             }
         )
     items.sort(key=lambda x: x.get("answered_at") or x.get("reviewed_at"), reverse=True)
-    return {"items": items[:limit], "limit": limit}
+    items = items[:limit]
+    await _attach_words(items)
+    return {"items": items, "limit": limit}
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+async def get_timeline(user_id: str, days: int = 30, tz_offset: int = 0) -> dict:
+    """Per-day activity for the progress screen (read-only aggregation).
+
+    Each day: answers, correct, reviews and, per skill, the number of attempts,
+    correct answers and the average skill score after those attempts.
+    ``tz_offset`` is minutes east of UTC (same convention as /learning/daily).
+    """
+    from datetime import time, timedelta
+
+    db = get_database()
+    days = max(1, min(int(days), 366))
+    offset = timedelta(minutes=int(tz_offset))
+    now = datetime.now(timezone.utc)
+    today = (now + offset).date()
+    first_day = today - timedelta(days=days - 1)
+    start = datetime.combine(first_day, time.min, tzinfo=timezone.utc) - offset
+
+    buckets: dict = {}
+    for index in range(days):
+        day = first_day + timedelta(days=index)
+        buckets[day] = {
+            "date": day.isoformat(),
+            "answers": 0,
+            "correct": 0,
+            "reviews": 0,
+            "skills": {
+                skill: {"attempts": 0, "correct": 0, "score_sum": 0.0, "scored": 0}
+                for skill in SKILLS
+            },
+        }
+
+    async for attempt in db[ATTEMPTS].find(
+        {"user_id": user_id, "answered_at": {"$gte": start}},
+        {"skill": 1, "is_correct": 1, "answered_at": 1, "result.score_after": 1, "result.mastery": 1},
+    ):
+        day = (_aware(attempt["answered_at"]) + offset).date()
+        bucket = buckets.get(day)
+        if not bucket:
+            continue
+        bucket["answers"] += 1
+        correct = bool(attempt.get("is_correct"))
+        bucket["correct"] += int(correct)
+        skill = attempt.get("skill")
+        if skill in bucket["skills"]:
+            entry = bucket["skills"][skill]
+            entry["attempts"] += 1
+            entry["correct"] += int(correct)
+            stored = attempt.get("result") or {}
+            score = stored.get("score_after")
+            if score is None:
+                score = (stored.get("mastery") or {}).get(skill)
+            if score is not None:
+                entry["score_sum"] += float(score)
+                entry["scored"] += 1
+
+    async for review in db[REVIEWS].find(
+        {"user_id": user_id, "reviewed_at": {"$gte": start}}, {"reviewed_at": 1}
+    ):
+        day = (_aware(review["reviewed_at"]) + offset).date()
+        if day in buckets:
+            buckets[day]["reviews"] += 1
+
+    result_days = []
+    for day in sorted(buckets):
+        bucket = buckets[day]
+        skills = {}
+        for skill, entry in bucket["skills"].items():
+            skills[skill] = {
+                "attempts": entry["attempts"],
+                "correct": entry["correct"],
+                "avg_score": round(entry["score_sum"] / entry["scored"], 1) if entry["scored"] else None,
+            }
+        bucket["skills"] = skills
+        result_days.append(bucket)
+    return {"days": result_days, "tz_offset": int(tz_offset)}
 
 
 async def add_xp(user_id: str, amount: int) -> dict:

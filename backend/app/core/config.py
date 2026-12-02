@@ -60,6 +60,13 @@ class Settings(BaseSettings):
     MASTERY_FAST_MS: int = 4000
     MASTERY_THRESHOLD: float = 80.0
 
+    # FR08/FR09 proposal (needs the algorithm owner's approval): when enabled, each
+    # exercise answer is also scheduled in FSRS inside the same transaction as the
+    # attempt. Default OFF keeps the current behaviour (answers never touch FSRS).
+    AUTO_FSRS_FROM_EXERCISE: bool = False
+    AUTO_FSRS_EASY_MS: int = 4000
+    AUTO_FSRS_SLOW_MS: int = 15000
+
     SESSION_MAX_QUESTIONS: int = 20
     MIN_LESSON_WORDS: int = 4
 

@@ -15,6 +15,7 @@ from app.models.user import (
     PasswordResetConfirm,
 )
 from app.services import auth_service, avatar_service, lesson_service, password_reset_service
+from app.services.progress_service import level_from_xp
 from app.db.mongodb import get_database
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -47,6 +48,8 @@ def _user_out(user: dict) -> dict:
         "daily_new_limit": user.get("daily_new_limit") or 10,
         "daily_review_limit": user.get("daily_review_limit") or 30,
         "xp": int(user.get("xp", 0) or 0),
+        # Additive: XP level computed by the backend rule (progress_service.level_from_xp).
+        "level": level_from_xp(int(user.get("xp", 0) or 0)),
         "streak": int(user.get("streak", 0) or 0),
         "profile_completed_at": user.get("profile_completed_at"),
         "updated_at": user.get("updated_at"),

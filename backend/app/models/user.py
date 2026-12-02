@@ -27,6 +27,7 @@ class UserOut(BaseModel):
     daily_new_limit: int = 10
     daily_review_limit: int = 30
     xp: int = 0
+    level: int | None = None
     streak: int = 0
     profile_completed_at: datetime | None = None
     updated_at: datetime | None = None

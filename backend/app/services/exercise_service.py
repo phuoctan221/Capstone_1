@@ -200,6 +200,39 @@ def serialize_question(doc: dict) -> dict:
     }
 
 
+async def serialize_questions_with_display(items: list[dict]) -> list[dict]:
+    """``serialize_question`` plus display-only fields for the exercise screen.
+
+    Never adds the answer: the English headword/IPA are only sent for *meaning*
+    items (where the word is the prompt); spelling/context items get the
+    Vietnamese meaning instead.
+    """
+    from bson import ObjectId
+
+    ids = [ObjectId(item["vocabulary_id"]) for item in items if ObjectId.is_valid(item.get("vocabulary_id", ""))]
+    vocab: dict[str, dict] = {}
+    if ids:
+        db = get_database()
+        vocab = {
+            str(doc["_id"]): doc
+            async for doc in db.vocabularies.find(
+                {"_id": {"$in": ids}}, {"word": 1, "phonetic": 1, "part_of_speech": 1, "meaning": 1}
+            )
+        }
+    questions = []
+    for item in items:
+        question = serialize_question(item)
+        doc = vocab.get(item.get("vocabulary_id"), {})
+        question["part_of_speech"] = doc.get("part_of_speech") or None
+        if item.get("skill") == "meaning":
+            question["word"] = doc.get("word") or item.get("word") or None
+            question["phonetic"] = doc.get("phonetic") or None
+        else:
+            question["meaning"] = doc.get("meaning") or item.get("meaning") or None
+        questions.append(question)
+    return questions
+
+
 def grade(doc: dict, answer: str) -> tuple[bool, str, str | None]:
     """Return (is_correct, correct_answer, error_type)."""
     skill = doc.get("skill")

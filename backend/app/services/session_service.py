@@ -1,6 +1,7 @@
 """Learning sessions: question delivery, answer submission and finishing."""
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -142,7 +143,7 @@ async def create_session(
     await db[SESSIONS].insert_one(session)
     return {
         **serialize_session(session),
-        "exercises": [exercise_service.serialize_question(item) for item in items],
+        "exercises": await exercise_service.serialize_questions_with_display(items),
     }
 
 
@@ -162,7 +163,7 @@ async def get_session_exercises(user_id: str, session_id: str) -> dict | None:
     )
     return {
         **serialize_session(session),
-        "exercises": [exercise_service.serialize_question(item) for item in items],
+        "exercises": await exercise_service.serialize_questions_with_display(items),
     }
 
 
@@ -189,6 +190,10 @@ async def submit_answer(
     )
     if not item:
         raise ValueError("Exercise item not found")
+
+    # A hint requested for this item through /hint always counts as hint_used.
+    if exercise_item_id in (session.get("hinted_item_ids") or []):
+        hint_used = True
 
     result = await progress_service.process_answer(
         user_id=user_id,
@@ -219,6 +224,55 @@ async def submit_answer(
         },
     )
     return result
+
+
+async def hint(user_id: str, session_id: str, exercise_item_id: str) -> dict:
+    """Reveal one hint for an unanswered item of an active session.
+
+    meaning -> one wrong option to remove (stable for the same session/item)
+    spelling/context -> first letter and length of the answer
+    The item is remembered so its answer is graded with hint_used=true.
+    """
+    db = get_database()
+    session = await get_session(user_id, session_id)
+    if not session:
+        raise ValueError("Session not found")
+    if session.get("status") != "active":
+        raise ValueError("Session is already finished")
+    if exercise_item_id not in (session.get("exercise_item_ids") or []):
+        raise ValueError("Exercise item does not belong to this session")
+    answered = await db[ATTEMPTS].find_one(
+        {"session_id": session_id, "exercise_item_id": exercise_item_id}, {"_id": 1}
+    )
+    if answered:
+        raise ValueError("Exercise item already answered")
+    item = await db.exercise_items.find_one({"exercise_item_id": exercise_item_id})
+    if not item:
+        raise ValueError("Exercise item not found")
+
+    skill = item.get("skill")
+    expected = str(item.get("correct_answer") or "").strip()
+    if skill == "meaning":
+        wrong = [
+            option
+            for option in item.get("options") or []
+            if exercise_service.normalize_text(option) != exercise_service.normalize_text(expected)
+        ]
+        if not wrong:
+            raise ValueError("No option can be removed")
+        removed = sorted(
+            wrong,
+            key=lambda option: hashlib.sha256(f"{session_id}:{exercise_item_id}:{option}".encode()).hexdigest(),
+        )[0]
+        payload = {"type": "remove_option", "removed_option": removed}
+    else:
+        payload = {"type": "reveal", "first_letter": expected[:1], "length": len(expected)}
+
+    await db[SESSIONS].update_one(
+        {"session_id": session_id, "user_id": user_id},
+        {"$addToSet": {"hinted_item_ids": exercise_item_id}},
+    )
+    return {"exercise_item_id": exercise_item_id, "skill": skill, **payload}
 
 
 async def finish_session(user_id: str, session_id: str) -> dict:

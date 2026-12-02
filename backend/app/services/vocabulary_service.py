@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -40,6 +41,49 @@ def _unique_selector(doc: dict) -> dict:
     return {"word_key": doc["word_key"]}
 
 
+SORTS = {
+    "newest": [("created_at", -1)],
+    "az": [("word", 1)],
+    "za": [("word", -1)],
+    "level": [("level", 1), ("word", 1)],
+}
+
+
+def _filter_query(
+    *,
+    domain: str | None = None,
+    level: str | None = None,
+    search: str | None = None,
+    include_ids: list[str] | None = None,
+    exclude_ids: list[str] | None = None,
+) -> dict:
+    query: dict = {}
+    if domain:
+        canonical = domain_for_topic(domain)
+        query["$or"] = [
+            {"domain": canonical},
+            {"domain": {"$exists": False}, "topic": domain},
+        ]
+    if level:
+        query["level"] = level
+    if search and search.strip():
+        # User input is matched literally (no regex injection / ReDoS).
+        pattern = re.escape(search.strip())
+        query["$and"] = [
+            {
+                "$or": [
+                    {"word": {"$regex": pattern, "$options": "i"}},
+                    {"meaning": {"$regex": pattern, "$options": "i"}},
+                ]
+            }
+        ]
+    if include_ids is not None:
+        query["_id"] = {"$in": [ObjectId(value) for value in include_ids if ObjectId.is_valid(value)]}
+    elif exclude_ids:
+        query["_id"] = {"$nin": [ObjectId(value) for value in exclude_ids if ObjectId.is_valid(value)]}
+    return query
+
+
 async def list_vocabularies(
     topic: str | None = None,
     level: str | None = None,
@@ -47,38 +91,47 @@ async def list_vocabularies(
     page: int = 1,
     page_size: int = 20,
     domain: str | None = None,
+    *,
+    sort: str | None = None,
+    include_ids: list[str] | None = None,
+    exclude_ids: list[str] | None = None,
 ) -> dict:
     db = get_database()
-    query: dict = {}
-    selected_domain = domain or topic
-    if selected_domain:
-        canonical = domain_for_topic(selected_domain)
-        query["$or"] = [
-            {"domain": canonical},
-            {"domain": {"$exists": False}, "topic": selected_domain},
-        ]
-    if level:
-        query["level"] = level
-    if search:
-        query["$and"] = [
-            {
-                "$or": [
-                    {"word": {"$regex": search, "$options": "i"}},
-                    {"meaning": {"$regex": search, "$options": "i"}},
-                ]
-            }
-        ]
-
+    query = _filter_query(
+        domain=domain or topic,
+        level=level,
+        search=search,
+        include_ids=include_ids,
+        exclude_ids=exclude_ids,
+    )
     total = await db[COLLECTION].count_documents(query)
     cursor = (
         db[COLLECTION]
         .find(query)
-        .sort("created_at", -1)
+        .sort(SORTS.get(sort or "newest", SORTS["newest"]))
         .skip((page - 1) * page_size)
         .limit(page_size)
     )
     items = [_serialize(doc) async for doc in cursor]
     return {"total": total, "page": page, "page_size": page_size, "items": items}
+
+
+async def domain_counts(
+    *,
+    level: str | None = None,
+    search: str | None = None,
+    include_ids: list[str] | None = None,
+    exclude_ids: list[str] | None = None,
+) -> dict:
+    """Number of matching words per MVP domain (catalogue filter panel)."""
+    db = get_database()
+    counts = {}
+    for slug in ("general", "technology", "business"):
+        query = _filter_query(
+            domain=slug, level=level, search=search, include_ids=include_ids, exclude_ids=exclude_ids
+        )
+        counts[slug] = await db[COLLECTION].count_documents(query)
+    return counts
 
 
 async def get_vocabulary(vocab_id: str) -> dict | None:

@@ -248,6 +248,60 @@ async def admin_stats():
     }
 
 
+@router.get("/activity")
+async def admin_activity(
+    days: int = Query(30, ge=1, le=180),
+    tz_offset: int = Query(0, ge=-720, le=840),
+):
+    """Per-day answers, reviews, active learners and sign-ups (read-only)."""
+    from datetime import time, timedelta
+
+    db = get_database()
+    offset = timedelta(minutes=tz_offset)
+    now = datetime.now(timezone.utc)
+    today = (now + offset).date()
+    first = today - timedelta(days=days - 1)
+    start = datetime.combine(first, time.min, tzinfo=timezone.utc) - offset
+    buckets = {
+        first + timedelta(days=i): {"answers": 0, "correct": 0, "reviews": 0, "signups": 0, "users": set()}
+        for i in range(days)
+    }
+
+    def day_of(value):
+        value = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return (value + offset).date()
+
+    async for row in db.answer_attempts.find(
+        {"answered_at": {"$gte": start}}, {"answered_at": 1, "user_id": 1, "is_correct": 1}
+    ):
+        bucket = buckets.get(day_of(row["answered_at"]))
+        if bucket:
+            bucket["answers"] += 1
+            bucket["correct"] += int(bool(row.get("is_correct")))
+            bucket["users"].add(row.get("user_id"))
+    async for row in db.fsrs_review_logs.find({"reviewed_at": {"$gte": start}}, {"reviewed_at": 1, "user_id": 1}):
+        bucket = buckets.get(day_of(row["reviewed_at"]))
+        if bucket:
+            bucket["reviews"] += 1
+            bucket["users"].add(row.get("user_id"))
+    async for row in db.users.find({"created_at": {"$gte": start}}, {"created_at": 1}):
+        bucket = buckets.get(day_of(row["created_at"]))
+        if bucket:
+            bucket["signups"] += 1
+    items = [
+        {
+            "date": day.isoformat(),
+            "answers": b["answers"],
+            "correct": b["correct"],
+            "reviews": b["reviews"],
+            "signups": b["signups"],
+            "active_users": len(b["users"]),
+        }
+        for day, b in sorted(buckets.items())
+    ]
+    return {"days": items, "today": items[-1] if items else None, "tz_offset": tz_offset}
+
+
 # --- shared vocabulary -------------------------------------------------
 
 
@@ -258,14 +312,43 @@ async def admin_list_vocabularies(
     search: str | None = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
+    sort: str | None = Query(None, pattern="^(newest|az|za|level)$"),
 ):
-    return await vocabulary_service.list_vocabularies(
+    data = await vocabulary_service.list_vocabularies(
         domain=domain,
         level=level,
         search=search,
         page=page,
         page_size=page_size,
+        sort=sort,
     )
+    # Additive: which skills have an active generated exercise item (x/3 in the UI).
+    db = get_database()
+    ids = [item["id"] for item in data["items"]]
+    skills: dict[str, set] = {}
+    async for row in db.exercise_items.find(
+        {"vocabulary_id": {"$in": ids}, "active": {"$ne": False}}, {"vocabulary_id": 1, "skill": 1}
+    ):
+        skills.setdefault(row["vocabulary_id"], set()).add(row.get("skill"))
+    for item in data["items"]:
+        item["exercise_skills"] = sorted(skills.get(item["id"], set()))
+    return data
+
+
+@router.post("/vocabularies/lookup")
+async def admin_lookup_vocabularies(payload: dict = Body(...)):
+    """Which of the given words already exist (case-insensitive). Read-only; used by
+    the file import screen to flag duplicates before anything is written."""
+    words = payload.get("words") if isinstance(payload, dict) else None
+    if not isinstance(words, list) or len(words) > 2000:
+        raise HTTPException(status_code=422, detail="words must be a list of at most 2000 strings")
+    keys = sorted({str(word).strip().casefold() for word in words if str(word).strip()})
+    db = get_database()
+    existing = [
+        doc["word"]
+        async for doc in db.vocabularies.find({"word_key": {"$in": keys}}, {"word": 1})
+    ]
+    return {"existing": existing}
 
 
 @router.post("/vocabularies", status_code=status.HTTP_201_CREATED)
@@ -673,11 +756,16 @@ async def admin_delete_exercise(item_id: str):
 async def admin_list_users(
     search: str | None = Query(None, max_length=100),
     role: str | None = Query(None, pattern="^(user|admin)$"),
+    status_filter: str | None = Query(None, alias="status", pattern="^(active|locked)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
 ):
     db = get_database()
     query: dict = {}
+    if status_filter == "locked":
+        query["is_active"] = False
+    elif status_filter == "active":
+        query["is_active"] = {"$ne": False}
     if role == "admin":
         query["role"] = "admin"
     elif role == "user":
@@ -704,6 +792,29 @@ async def admin_list_users(
     items = []
     async for doc in cursor:
         items.append(_clean_user(doc))
+    # Additive: number of started words per listed user (one aggregation per page).
+    ids = [item.get("id") for item in items if item.get("id")]
+    studied: dict = {}
+    if ids:
+        async for row in db.user_word_states.aggregate(
+            [
+                {
+                    "$match": {
+                        "user_id": {"$in": ids},
+                        "$or": [
+                            {"review_count": {"$gt": 0}},
+                            {"mastery.meaning": {"$gt": 0}},
+                            {"mastery.spelling": {"$gt": 0}},
+                            {"mastery.context": {"$gt": 0}},
+                        ],
+                    }
+                },
+                {"$group": {"_id": "$user_id", "count": {"$sum": 1}}},
+            ]
+        ):
+            studied[row["_id"]] = row["count"]
+    for item in items:
+        item["words_studied"] = studied.get(item.get("id"), 0)
     return {"total": total, "page": page, "page_size": page_size, "items": items}
 
 

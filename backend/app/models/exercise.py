@@ -60,6 +60,10 @@ class AnswerSubmit(BaseModel):
     correct_answer: str | None = None
 
 
+class HintRequest(BaseModel):
+    exercise_item_id: str = Field(..., min_length=1, max_length=200)
+
+
 class AnswerResult(BaseModel):
     attempt_id: str
     session_id: str

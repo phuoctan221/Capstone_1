@@ -1,4 +1,6 @@
 import logging
+from datetime import datetime, timezone
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -12,7 +14,7 @@ from app.models.vocabulary import (
     AIBatchResponse,
     AIBatchItem,
 )
-from app.services import vocabulary_service, ai_service
+from app.services import ai_service, vocabulary_service, word_insights
 from app.services.auth_service import get_current_user, require_admin
 
 logger = logging.getLogger("uvicorn.error")
@@ -28,16 +30,42 @@ async def _list(
     page: int,
     page_size: int,
     domain: str | None,
-    _: dict,
+    user: dict,
+    status: str | None = None,
+    sort: str | None = None,
+    with_state: bool = False,
+    with_facets: bool = False,
 ):
-    return await vocabulary_service.list_vocabularies(
+    include_ids = exclude_ids = None
+    states = None
+    now = datetime.now(timezone.utc)
+    if status or with_state:
+        states = await word_insights.user_states_by_vocab(user["id"])
+    if status == "new":
+        exclude_ids = [vid for vid, state in states.items() if word_insights.is_studied(state)]
+    elif status:
+        include_ids = [vid for vid, state in states.items() if word_insights.word_status(state, now) == status]
+    data = await vocabulary_service.list_vocabularies(
         topic=topic,
         level=level,
         search=search,
         page=page,
         page_size=page_size,
         domain=domain,
+        sort=sort,
+        include_ids=include_ids,
+        exclude_ids=exclude_ids,
     )
+    if with_state:
+        for item in data["items"]:
+            item["user_state"] = word_insights.state_summary(states.get(item["id"]), now)
+    if with_facets:
+        data["facets"] = {
+            "domains": await vocabulary_service.domain_counts(
+                level=level, search=search, include_ids=include_ids, exclude_ids=exclude_ids
+            )
+        }
+    return data
 
 
 async def _get(vocab_id: str, _: dict):
@@ -45,6 +73,10 @@ async def _get(vocab_id: str, _: dict):
     if not vocab:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     return vocab
+
+
+StatusFilter = Literal["new", "learning", "due", "mastered"]
+SortOption = Literal["newest", "az", "za", "level"]
 
 
 @router.get("")
@@ -55,9 +87,15 @@ async def list_vocabularies(
     search: str | None = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    status_filter: StatusFilter | None = Query(None, alias="status"),
+    sort: SortOption | None = None,
+    with_state: bool = False,
+    with_facets: bool = False,
     user: dict = Depends(get_current_user),
 ):
-    return await _list(topic, level, search, page, page_size, domain, user)
+    return await _list(
+        topic, level, search, page, page_size, domain, user, status_filter, sort, with_state, with_facets
+    )
 
 
 @alias_router.get("")
@@ -68,9 +106,15 @@ async def list_vocabularies_alias(
     search: str | None = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    status_filter: StatusFilter | None = Query(None, alias="status"),
+    sort: SortOption | None = None,
+    with_state: bool = False,
+    with_facets: bool = False,
     user: dict = Depends(get_current_user),
 ):
-    return await _list(topic, level, search, page, page_size, domain, user)
+    return await _list(
+        topic, level, search, page, page_size, domain, user, status_filter, sort, with_state, with_facets
+    )
 
 
 @router.get("/{vocab_id}", response_model=VocabularyOut)
