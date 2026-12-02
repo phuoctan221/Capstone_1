@@ -132,7 +132,7 @@ export default function AdminDomainsPage() {
         <div>
           <span className="sv-eyebrow">ADMIN / LĨNH VỰC</span>
           <h1>Quản lý lĩnh vực</h1>
-          <p>Ba lĩnh vực MVP dùng để nhóm từ vựng và bài học. Thay đổi tên/mô tả được giữ nguyên khi khởi động lại backend.</p>
+          <p>Ba lĩnh vực MVP dùng để nhóm từ vựng và bài học. Thay đổi tên/mô tả được lưu lại cho các lần sau.</p>
         </div>
         <div className="sv-admin-top-actions">
           <button type="button" className="sv-admin-refresh" onClick={ensure} disabled={ensuring || loading}>{ensuring ? "Đang khởi tạo..." : "Khôi phục mặc định"}</button>

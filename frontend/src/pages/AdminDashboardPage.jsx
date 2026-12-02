@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
         <div>
           <span className="sv-admin-eyebrow">SMARTVOCAB AI / HỆ THỐNG QUẢN TRỊ</span>
           <h1>Xin chào, {user?.username || "Quản trị viên"}.</h1>
-          <p>Quản lý nội dung học tập, tài khoản và ngân hàng câu hỏi. Khu vực này tách biệt hoàn toàn với trải nghiệm người học và mọi API đều được backend kiểm tra quyền Admin.</p>
+          <p>Quản lý nội dung học tập, tài khoản và ngân hàng câu hỏi. Khu vực này tách biệt hoàn toàn với trải nghiệm người học.</p>
           <div className="sv-admin-top-actions">
             <Link to="/admin/vocabulary" className="sv-admin-hero-button">Quản lý từ vựng <span aria-hidden="true">→</span></Link>
             <Link to="/admin/users" className="sv-btn sv-btn-ghost-light">Quản lý người dùng</Link>
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
       </section>
 
       <div className="sv-admin-section-title">
-        <div><span>THỐNG KÊ HỆ THỐNG</span><h2>Tổng quan dữ liệu thật</h2></div>
+        <div><span>THỐNG KÊ HỆ THỐNG</span><h2>Tổng quan hệ thống</h2></div>
         <button type="button" className="sv-admin-refresh" onClick={() => setVersion((old) => old + 1)}>↻ Làm mới</button>
       </div>
 
@@ -102,14 +102,14 @@ export default function AdminDashboardPage() {
         <div className="sv-admin-service-grid">
           <div className={`sv-admin-service-card ${gemini.configured ? "ready" : "warning"}`}>
             <div><span>Gemini AI</span><b>{gemini.configured ? "Sẵn sàng" : "Chưa cấu hình"}</b></div>
-            <small>{gemini.configured ? `Model: ${gemini.model || "đã cấu hình"}` : "Thêm GEMINI_API_KEY trong backend/.env để bật các tính năng AI."}</small>
+            <small>{gemini.configured ? `Model: ${gemini.model || "đã cấu hình"}` : "Tính năng AI chưa được bật. Liên hệ nhóm kỹ thuật để cấu hình."}</small>
           </div>
           <div className={`sv-admin-service-card ${pronunciation.ready ? "ready" : "warning"}`}>
             <div><span>Luyện nói</span><b>{pronunciation.ready ? "Sẵn sàng" : "Chưa sẵn sàng"}</b></div>
-            <small>{pronunciation.ready ? `Provider: ${pronunciation.provider}` : `Provider đang chọn: ${pronunciation.provider || "speechace"}. Cần cấu hình API key tương ứng trong backend/.env.`}</small>
+            <small>{pronunciation.ready ? `Provider: ${pronunciation.provider}` : "Chấm phát âm chưa được bật. Liên hệ nhóm kỹ thuật để cấu hình."}</small>
           </div>
         </div>
-        {!pronunciation.ready && <p className="sv-admin-service-note">Trạng thái chỉ cho biết dịch vụ đã được cấu hình hay chưa; API key không được hiển thị trong trang quản trị.</p>}
+        {!pronunciation.ready && <p className="sv-admin-service-note">Trạng thái chỉ cho biết dịch vụ đã được cấu hình hay chưa.</p>}
       </section>
 
       <div className="sv-admin-breakdown">

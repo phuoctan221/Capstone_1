@@ -75,7 +75,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sv-admin-sidebar-foot">
-          <p>Khu vực quản trị tách biệt. Mọi API đều được backend xác thực quyền Admin.</p>
+          <p>Khu vực dành riêng cho quản trị viên.</p>
           <button type="button" className="sv-admin-logout" onClick={() => setAskLogout(true)}>
             <span aria-hidden="true">↪</span> Đăng xuất
           </button>
