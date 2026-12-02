@@ -35,7 +35,8 @@ export default function RegisterPage() {
     const next = {};
     const name = form.username.trim();
     if (name.length < 3 || name.length > 30) next.username = "Tên hiển thị cần từ 3 đến 30 ký tự.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = "Email chưa đúng định dạng, ví dụ ten@truong.edu.vn.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      next.email = "Email chưa đúng định dạng, ví dụ ten@truong.edu.vn.";
     const problem = passwordProblems(form.password);
     if (problem) next.password = problem;
     if (form.confirm !== form.password || !form.confirm) next.confirm = "Mật khẩu nhập lại chưa khớp.";
@@ -90,7 +91,14 @@ export default function RegisterPage() {
           autoComplete="nickname"
           autoFocus
         />
-        <Input label="Email" type="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" />
+        <Input
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={set("email")}
+          error={errors.email}
+          autoComplete="email"
+        />
         <PasswordInput
           label="Mật khẩu"
           value={form.password}

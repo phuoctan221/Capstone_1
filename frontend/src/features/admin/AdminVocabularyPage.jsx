@@ -26,11 +26,22 @@ function downloadCsv(rows) {
   };
   const header = ["word", "meaning", "domain", "level", "part_of_speech", "phonetic", "example", "synonyms"];
   const lines = rows.map((row) =>
-    [row.word, row.meaning, row.domain, row.level, row.part_of_speech, row.phonetic, row.example, (row.synonyms || []).join("; ")]
+    [
+      row.word,
+      row.meaning,
+      row.domain,
+      row.level,
+      row.part_of_speech,
+      row.phonetic,
+      row.example,
+      (row.synonyms || []).join("; "),
+    ]
       .map(cell)
       .join(","),
   );
-  const url = URL.createObjectURL(new Blob(["\uFEFF" + [header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF" + [header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = `tu-vung-da-chon-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -103,7 +114,11 @@ export default function AdminVocabularyPage() {
           selected.size ? (
             <div className={styles.toolbar}>
               <strong>Đã chọn {formatNumber(selected.size)} từ</strong>
-              <Button size="sm" iconLeft={<Icon as={Download} size={14} />} onClick={() => downloadCsv(rows.filter((row) => selected.has(row.id)))}>
+              <Button
+                size="sm"
+                iconLeft={<Icon as={Download} size={14} />}
+                onClick={() => downloadCsv(rows.filter((row) => selected.has(row.id)))}
+              >
                 Xuất CSV
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
@@ -129,7 +144,10 @@ export default function AdminVocabularyPage() {
                 size="sm"
                 value={domain}
                 onChange={filter(setDomain)}
-                options={[{ value: "", label: "Mọi lĩnh vực" }, ...DOMAIN_ORDER.map((id) => ({ value: id, label: DOMAIN_META[id].label }))]}
+                options={[
+                  { value: "", label: "Mọi lĩnh vực" },
+                  ...DOMAIN_ORDER.map((id) => ({ value: id, label: DOMAIN_META[id].label })),
+                ]}
                 className={styles.fixed}
               />
               <Select

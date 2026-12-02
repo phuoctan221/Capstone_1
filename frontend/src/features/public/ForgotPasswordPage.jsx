@@ -94,7 +94,15 @@ export default function ForgotPasswordPage() {
       )}
       <form className={styles.form} onSubmit={submit} noValidate>
         {step === 0 && (
-          <Input label="Email" type="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" autoFocus />
+          <Input
+            label="Email"
+            type="email"
+            value={form.email}
+            onChange={set("email")}
+            error={errors.email}
+            autoComplete="email"
+            autoFocus
+          />
         )}
         {step === 1 && (
           <Input
@@ -120,7 +128,13 @@ export default function ForgotPasswordPage() {
               autoComplete="new-password"
               autoFocus
             />
-            <PasswordInput label="Nhập lại mật khẩu" value={form.confirm} onChange={set("confirm")} error={errors.confirm} autoComplete="new-password" />
+            <PasswordInput
+              label="Nhập lại mật khẩu"
+              value={form.confirm}
+              onChange={set("confirm")}
+              error={errors.confirm}
+              autoComplete="new-password"
+            />
           </>
         )}
         <Button type="submit" variant="primary" size="lg" block loading={busy}>

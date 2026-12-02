@@ -1,11 +1,52 @@
-.page { display: flex; flex-direction: column; gap: 18px; }
-.muted { color: var(--muted); font-size: 13px; }
-.stepper { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
-.stepper li { flex: 1; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--line); color: var(--muted); font-size: 13.5px; font-weight: 500; }
-.stepper li span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); font-size: 12px; font-weight: 600; }
-.stepper li.current { border-color: var(--brand); color: var(--ink); }
-.stepper li.done { border-color: var(--brand-500); }
-.stepper li.current span, .stepper li.done span { background: var(--brand); color: #fff; }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+}
+.stepper li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 3px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.stepper li span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sunken);
+  font-size: 12px;
+  font-weight: 600;
+}
+.stepper li.current {
+  border-color: var(--brand);
+  color: var(--ink);
+}
+.stepper li.done {
+  border-color: var(--brand-500);
+}
+.stepper li.current span,
+.stepper li.done span {
+  background: var(--brand);
+  color: #fff;
+}
 
 .drop {
   display: flex;
@@ -19,15 +60,50 @@
   color: var(--ink-2);
   cursor: pointer;
 }
-.drop svg { color: var(--brand); }
-.dropOn { border-color: var(--brand); background: var(--brand-50); }
-.drop:focus-within { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+.drop svg {
+  color: var(--brand);
+}
+.dropOn {
+  border-color: var(--brand);
+  background: var(--brand-50);
+}
+.drop:focus-within {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
 
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.toolbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
-.failed { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.failed {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
 @media (max-width: 767px) {
-  .stats { grid-template-columns: 1fr; }
+  .stats {
+    grid-template-columns: 1fr;
+  }
 }

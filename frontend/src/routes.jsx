@@ -1,12 +1,6 @@
 import { lazy } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
-import {
-  RedirectIfAuthed,
-  RequireAuth,
-  RequireNotOnboarded,
-  RequireOnboarded,
-  RequireRole,
-} from "./auth/guards";
+import { RedirectIfAuthed, RequireAuth, RequireNotOnboarded, RequireOnboarded, RequireRole } from "./auth/guards";
 import { useAuth } from "./auth/AuthProvider";
 import AppShell from "./components/layout/AppShell";
 import BareLayout from "./components/layout/BareLayout";

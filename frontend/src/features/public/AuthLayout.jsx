@@ -24,9 +24,9 @@ export default function AuthLayout({ title, lead, footer, children }) {
   useDocumentTitle(title);
   return (
     <div className={styles.auth}>
-      <aside className={styles.art} aria-hidden="true">
+      <aside className={styles.art}>
         <Logo to="/" subtitle="Học từ vựng thích ứng" inverted />
-        <div className={styles.entry}>
+        <div className={styles.entry} aria-hidden="true">
           <div className={styles.hw} lang="en">
             {SPECIMEN.word}
           </div>
@@ -48,7 +48,9 @@ export default function AuthLayout({ title, lead, footer, children }) {
             ))}
           </ul>
         </div>
-        <p className={styles.note}>Mỗi từ có điểm riêng cho Nghĩa, Chính tả và Ngữ cảnh · lịch ôn FSRS 90%</p>
+        <p className={styles.note} aria-hidden="true">
+          Mỗi từ có điểm riêng cho Nghĩa, Chính tả và Ngữ cảnh · lịch ôn FSRS 90%
+        </p>
       </aside>
       <main id="main-content" className={styles.formSide}>
         <div className={styles.mobileLogo}>

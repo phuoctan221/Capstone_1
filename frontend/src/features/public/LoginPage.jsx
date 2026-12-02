@@ -78,7 +78,15 @@ export default function LoginPage() {
         </Callout>
       )}
       <form className={styles.form} onSubmit={submit} noValidate>
-        <Input label="Email" type="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" autoFocus />
+        <Input
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={set("email")}
+          error={errors.email}
+          autoComplete="email"
+          autoFocus
+        />
         <PasswordInput
           label="Mật khẩu"
           value={form.password}

@@ -1,4 +1,5 @@
 import ErrorBoundary from "./components/system/ErrorBoundary";
+import RouteAnnouncer from "./components/system/RouteAnnouncer";
 import AppRoutes from "./routes";
 
 /**
@@ -10,6 +11,7 @@ export default function App() {
   return (
     <ErrorBoundary variant="screen">
       <AppRoutes />
+      <RouteAnnouncer />
     </ErrorBoundary>
   );
 }

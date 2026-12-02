@@ -16,7 +16,16 @@ import { normalizeApiError } from "../../lib/errors";
 import styles from "./admin.module.css";
 
 const POS = ["noun", "verb", "adjective", "adverb", "phrase", "preposition", "conjunction", "pronoun"];
-const EMPTY = { word: "", part_of_speech: "noun", level: "A1", phonetic: "", domain: "general", meaning: "", example: "", synonyms: "" };
+const EMPTY = {
+  word: "",
+  part_of_speech: "noun",
+  level: "A1",
+  phonetic: "",
+  domain: "general",
+  meaning: "",
+  example: "",
+  synonyms: "",
+};
 
 const containsWord = (sentence, word) => {
   if (!sentence.trim() || !word.trim()) return false;
@@ -66,9 +75,21 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
   const exampleOk = containsWord(form.example, form.word);
   const skills = new Set(word?.exercise_skills || []);
   const checks = [
-    { skill: "meaning", ok: skills.has("meaning"), note: "Cần ít nhất 2 nghĩa khác nhau trong cùng bài để tạo 4 lựa chọn." },
-    { skill: "spelling", ok: skills.has("spelling") || (!word && form.word && form.meaning), note: "Cần có từ và nghĩa." },
-    { skill: "context", ok: skills.has("context") || (!word && exampleOk), note: "Câu ví dụ phải chứa đúng từ này để tạo chỗ trống." },
+    {
+      skill: "meaning",
+      ok: skills.has("meaning"),
+      note: "Cần ít nhất 2 nghĩa khác nhau trong cùng bài để tạo 4 lựa chọn.",
+    },
+    {
+      skill: "spelling",
+      ok: skills.has("spelling") || (!word && form.word && form.meaning),
+      note: "Cần có từ và nghĩa.",
+    },
+    {
+      skill: "context",
+      ok: skills.has("context") || (!word && exampleOk),
+      note: "Câu ví dụ phải chứa đúng từ này để tạo chỗ trống.",
+    },
   ];
 
   const suggest = async () => {
@@ -82,7 +103,8 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
       setForm((old) => ({
         ...old,
         phonetic: old.phonetic || data.phonetic || "",
-        part_of_speech: data.part_of_speech && POS.includes(data.part_of_speech) ? data.part_of_speech : old.part_of_speech,
+        part_of_speech:
+          data.part_of_speech && POS.includes(data.part_of_speech) ? data.part_of_speech : old.part_of_speech,
         meaning: old.meaning || data.meaning || "",
         example: old.example || data.example || "",
         synonyms: old.synonyms || (data.synonyms || []).join(", "),
@@ -113,7 +135,10 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
       topic: form.domain,
       meaning: form.meaning.trim(),
       example: form.example.trim(),
-      synonyms: form.synonyms.split(",").map((s) => s.trim()).filter(Boolean),
+      synonyms: form.synonyms
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
     };
     try {
       if (word) await updateAdminVocabulary(word.id, payload);
@@ -161,12 +186,47 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
       }
     >
       <div className={styles.formGrid}>
-        <Input label="Từ (tiếng Anh)" value={form.word} onChange={set("word")} error={errors.word} lang="en" className={styles.full} autoFocus />
-        <Select label="Từ loại" value={form.part_of_speech} onChange={set("part_of_speech")} options={POS.map((value) => ({ value, label: value }))} />
-        <Select label="Cấp độ CEFR" value={form.level} onChange={set("level")} options={CEFR_LEVELS.map((value) => ({ value, label: value }))} />
-        <Input label="Phiên âm IPA" value={form.phonetic} onChange={set("phonetic")} placeholder="/ˈleɪtənsi/" optional />
-        <Select label="Lĩnh vực" value={form.domain} onChange={set("domain")} options={DOMAIN_ORDER.map((id) => ({ value: id, label: DOMAIN_META[id].label }))} />
-        <Input label="Nghĩa tiếng Việt" value={form.meaning} onChange={set("meaning")} error={errors.meaning} className={styles.full} />
+        <Input
+          label="Từ (tiếng Anh)"
+          value={form.word}
+          onChange={set("word")}
+          error={errors.word}
+          lang="en"
+          className={styles.full}
+          autoFocus
+        />
+        <Select
+          label="Từ loại"
+          value={form.part_of_speech}
+          onChange={set("part_of_speech")}
+          options={POS.map((value) => ({ value, label: value }))}
+        />
+        <Select
+          label="Cấp độ CEFR"
+          value={form.level}
+          onChange={set("level")}
+          options={CEFR_LEVELS.map((value) => ({ value, label: value }))}
+        />
+        <Input
+          label="Phiên âm IPA"
+          value={form.phonetic}
+          onChange={set("phonetic")}
+          placeholder="/ˈleɪtənsi/"
+          optional
+        />
+        <Select
+          label="Lĩnh vực"
+          value={form.domain}
+          onChange={set("domain")}
+          options={DOMAIN_ORDER.map((id) => ({ value: id, label: DOMAIN_META[id].label }))}
+        />
+        <Input
+          label="Nghĩa tiếng Việt"
+          value={form.meaning}
+          onChange={set("meaning")}
+          error={errors.meaning}
+          className={styles.full}
+        />
         <Textarea
           label="Câu ví dụ"
           value={form.example}
@@ -177,7 +237,15 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
           lang="en"
           className={styles.full}
         />
-        <Input label="Từ đồng nghĩa" value={form.synonyms} onChange={set("synonyms")} help="Cách nhau bằng dấu phẩy." optional lang="en" className={styles.full} />
+        <Input
+          label="Từ đồng nghĩa"
+          value={form.synonyms}
+          onChange={set("synonyms")}
+          help="Cách nhau bằng dấu phẩy."
+          optional
+          lang="en"
+          className={styles.full}
+        />
       </div>
       <Button size="sm" variant="ghost" iconLeft={<Icon as={Sparkles} size={16} />} onClick={suggest} loading={aiBusy}>
         Gợi ý nội dung bằng AI
@@ -192,7 +260,11 @@ export default function WordEditorDrawer({ open, word, onClose, onSaved }) {
             const item = checks.find((c) => c.skill === skill);
             return (
               <li key={skill}>
-                <Icon as={item.ok ? CircleCheck : TriangleAlert} size={16} className={item.ok ? styles.okIcon : styles.warnIcon} />
+                <Icon
+                  as={item.ok ? CircleCheck : TriangleAlert}
+                  size={16}
+                  className={item.ok ? styles.okIcon : styles.warnIcon}
+                />
                 <span>
                   <b>{SKILL_META[skill].label}</b> — {item.ok ? "Hợp lệ" : "Cần xem lại"}
                   {!item.ok && <span className={styles.sub}>{item.note}</span>}

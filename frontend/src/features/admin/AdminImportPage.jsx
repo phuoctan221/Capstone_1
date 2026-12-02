@@ -80,7 +80,8 @@ export default function AdminImportPage() {
   const readFile = async (picked) => {
     setProblem(null);
     if (!picked) return;
-    if (!/\.csv$/i.test(picked.name)) return setProblem("Chọn tệp .csv (UTF-8). Có thể xuất từ Excel bằng “CSV UTF-8”.");
+    if (!/\.csv$/i.test(picked.name))
+      return setProblem("Chọn tệp .csv (UTF-8). Có thể xuất từ Excel bằng “CSV UTF-8”.");
     if (picked.size > MAX_BYTES) return setProblem("Tệp lớn hơn 2 MB. Chia nhỏ tệp rồi nhập từng phần.");
     setChecking(true);
     try {
@@ -136,7 +137,10 @@ export default function AdminImportPage() {
             part_of_speech: r.part_of_speech || "",
             phonetic: r.phonetic || "",
             example: r.example || "",
-            synonyms: (r.synonyms || "").split(/[;|]/).map((s) => s.trim()).filter(Boolean),
+            synonyms: (r.synonyms || "")
+              .split(/[;|]/)
+              .map((s) => s.trim())
+              .filter(Boolean),
           });
           state.ok += 1;
         } catch (error) {
@@ -149,7 +153,16 @@ export default function AdminImportPage() {
     await Promise.all([worker(), worker(), worker()]);
   };
 
-  const reportRows = (list) => list.map((row) => [row.line, row.record.word, row.record.meaning, row.record.domain || "", row.record.level || "", row.status, row.reason]);
+  const reportRows = (list) =>
+    list.map((row) => [
+      row.line,
+      row.record.word,
+      row.record.meaning,
+      row.record.domain || "",
+      row.record.level || "",
+      row.status,
+      row.reason,
+    ]);
   const shown = { valid, invalid, duplicate }[tab];
 
   return (
@@ -159,14 +172,21 @@ export default function AdminImportPage() {
         lead="Nhập nhiều từ cùng lúc từ tệp CSV. Hệ thống kiểm tra từng dòng trước khi ghi vào kho."
         crumbs={[{ label: "Từ vựng", to: "/admin/vocabulary" }, { label: "Nhập dữ liệu" }]}
         actions={
-          <Button iconLeft={<Icon as={Download} size={16} />} onClick={() => downloadCsv("mau-nhap-tu-vung.csv", COLUMNS, SAMPLE)}>
+          <Button
+            iconLeft={<Icon as={Download} size={16} />}
+            onClick={() => downloadCsv("mau-nhap-tu-vung.csv", COLUMNS, SAMPLE)}
+          >
             Tải tệp mẫu
           </Button>
         }
       />
       <ol className={styles.stepper} aria-label="Các bước nhập dữ liệu">
         {STEPS.map((label, index) => (
-          <li key={label} className={clsx(index < step && styles.done, index === step && styles.current)} aria-current={index === step ? "step" : undefined}>
+          <li
+            key={label}
+            className={clsx(index < step && styles.done, index === step && styles.current)}
+            aria-current={index === step ? "step" : undefined}
+          >
             <span>{index + 1}</span>
             {label}
           </li>
@@ -190,9 +210,22 @@ export default function AdminImportPage() {
           >
             <Icon as={FileUp} size={32} />
             <strong>Kéo tệp CSV vào đây hoặc chọn tệp</strong>
-            <span className={styles.muted}>UTF-8, tối đa 2 MB và {formatNumber(MAX_ROWS)} dòng. Cột bắt buộc: word, meaning, domain, level.</span>
-            <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={(event) => readFile(event.target.files?.[0])} />
-            <Button variant="primary" iconLeft={<Icon as={Upload} size={16} />} loading={checking} onClick={() => inputRef.current?.click()}>
+            <span className={styles.muted}>
+              UTF-8, tối đa 2 MB và {formatNumber(MAX_ROWS)} dòng. Cột bắt buộc: word, meaning, domain, level.
+            </span>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              onChange={(event) => readFile(event.target.files?.[0])}
+            />
+            <Button
+              variant="primary"
+              iconLeft={<Icon as={Upload} size={16} />}
+              loading={checking}
+              onClick={() => inputRef.current?.click()}
+            >
               Chọn tệp
             </Button>
           </label>
@@ -224,7 +257,12 @@ export default function AdminImportPage() {
               <StatCard label="Lỗi" value={formatNumber(invalid.length)} />
               <StatCard label="Trùng" value={formatNumber(duplicate.length)} />
             </div>
-            <Meter value={valid.length} max={Math.max(1, rows.length)} label="Tỉ lệ dòng hợp lệ" valueText={`${valid.length} trên ${rows.length} dòng`} />
+            <Meter
+              value={valid.length}
+              max={Math.max(1, rows.length)}
+              label="Tỉ lệ dòng hợp lệ"
+              valueText={`${valid.length} trên ${rows.length} dòng`}
+            />
           </Card>
 
           {step === 1 && (
@@ -249,7 +287,11 @@ export default function AdminImportPage() {
                     size="sm"
                     iconLeft={<Icon as={Download} size={14} />}
                     onClick={() =>
-                      downloadCsv("bao-cao-kiem-tra.csv", ["line", "word", "meaning", "domain", "level", "status", "reason"], reportRows([...invalid, ...duplicate, ...valid]))
+                      downloadCsv(
+                        "bao-cao-kiem-tra.csv",
+                        ["line", "word", "meaning", "domain", "level", "status", "reason"],
+                        reportRows([...invalid, ...duplicate, ...valid]),
+                      )
                     }
                   >
                     Tải báo cáo CSV
@@ -291,11 +333,18 @@ export default function AdminImportPage() {
                 title={progress.done < valid.length ? "Đang nhập…" : "Đã nhập xong"}
                 subtitle={`${formatNumber(progress.done)}/${formatNumber(valid.length)} dòng`}
               />
-              <Meter value={progress.done} max={Math.max(1, valid.length)} label="Tiến độ nhập" valueText={`${progress.done} trên ${valid.length}`} />
+              <Meter
+                value={progress.done}
+                max={Math.max(1, valid.length)}
+                label="Tiến độ nhập"
+                valueText={`${progress.done} trên ${valid.length}`}
+              />
               {progress.done >= valid.length && (
                 <Callout tone={progress.failed.length ? "warn" : "ok"} live>
                   Đã thêm {formatNumber(progress.ok)} từ vào kho.
-                  {progress.failed.length ? ` ${formatNumber(progress.failed.length)} dòng không nhập được (xem bảng dưới).` : ""}
+                  {progress.failed.length
+                    ? ` ${formatNumber(progress.failed.length)} dòng không nhập được (xem bảng dưới).`
+                    : ""}
                 </Callout>
               )}
               {progress.failed.length > 0 && (

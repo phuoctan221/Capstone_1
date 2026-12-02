@@ -1,18 +1,81 @@
-.form { display: flex; flex-direction: column; gap: 16px; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.small { font-size: 13px; font-weight: 600; }
-.or { display: flex; align-items: center; gap: 12px; color: var(--subtle); font-size: 12.5px; margin-bottom: 12px; }
-.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--subtle);
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
 
-.strength { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
-.segments { display: flex; gap: 4px; }
-.segments i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
-.segments i.on1 { background: var(--again); }
-.segments i.on2 { background: var(--hard); }
-.segments i.on3 { background: var(--brand-500); }
-.segments i.on4 { background: var(--brand); }
-.strengthText { font-size: 12.5px; color: var(--muted); }
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: -8px;
+}
+.segments {
+  display: flex;
+  gap: 4px;
+}
+.segments i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.segments i.on1 {
+  background: var(--again);
+}
+.segments i.on2 {
+  background: var(--hard);
+}
+.segments i.on3 {
+  background: var(--brand-500);
+}
+.segments i.on4 {
+  background: var(--brand);
+}
+.strengthText {
+  font-size: 12.5px;
+  color: var(--muted);
+}
 
-.steps { list-style: none; margin: 0 0 4px; padding: 0; display: flex; gap: 8px; }
-.steps li { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
-.steps li.stepOn { background: var(--brand); }
+.steps {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.steps li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.steps li.stepOn {
+  background: var(--brand);
+}

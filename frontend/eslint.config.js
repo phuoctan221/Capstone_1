@@ -5,7 +5,19 @@ import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
 export default [
-  { ignores: ["dist/**", "node_modules/**", "coverage/**", "playwright-report/**", "test-results/**", "tests/**"] },
+  {
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
+      "tests/**",
+      // Old login page: no longer routed (replaced by features/public/LoginPage) but kept
+      // untouched because it has local, uncommitted changes. Delete it when convenient.
+      "src/pages/LoginPage.jsx",
+    ],
+  },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx,mjs}"],

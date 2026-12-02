@@ -59,14 +59,22 @@ function DomainCard({ domain, onSaved }) {
 
   return (
     <Card aria-labelledby={`domain-${domain.slug}`}>
-      <CardHeader id={`domain-${domain.slug}`} title={DOMAIN_META[domain.slug]?.label || domain.slug} subtitle={`slug: ${domain.slug}`} />
+      <CardHeader
+        id={`domain-${domain.slug}`}
+        title={DOMAIN_META[domain.slug]?.label || domain.slug}
+        subtitle={`slug: ${domain.slug}`}
+      />
       <form className={styles.page} onSubmit={save} noValidate>
         <Input label="Slug" value={domain.slug} readOnly help="Định danh cố định, không đổi được." />
         <Input label="Tên tiếng Việt" value={form.name_vi} onChange={set("name_vi")} maxLength={80} />
         <Input label="Tên tiếng Anh" value={form.name} onChange={set("name")} maxLength={80} />
         <Textarea label="Mô tả" value={form.description} onChange={set("description")} maxLength={300} optional />
         <Input label="Thứ tự hiển thị" type="number" min={0} max={999} value={form.order} onChange={set("order")} />
-        <Switch label={form.active ? "Đang hiển thị cho học viên" : "Đang ẩn với học viên"} checked={form.active} onChange={(value) => setForm((old) => ({ ...old, active: value }))} />
+        <Switch
+          label={form.active ? "Đang hiển thị cho học viên" : "Đang ẩn với học viên"}
+          checked={form.active}
+          onChange={(value) => setForm((old) => ({ ...old, active: value }))}
+        />
         <dl className={styles.kv}>
           <dt>Từ vựng</dt>
           <dd>{formatNumber(domain.vocabulary_count ?? 0)}</dd>
@@ -93,9 +101,13 @@ export default function AdminDomainsPage() {
   const { data, error, loading, reload } = useAsync(fetchAdminDomains, []);
   return (
     <div className={styles.page}>
-      <PageHeader title="Lĩnh vực" lead="Ba lĩnh vực cố định của MVP. Có thể đổi tên, mô tả, thứ tự và hiển thị; không thêm hoặc xóa." />
+      <PageHeader
+        title="Lĩnh vực"
+        lead="Ba lĩnh vực cố định của MVP. Có thể đổi tên, mô tả, thứ tự và hiển thị; không thêm hoặc xóa."
+      />
       <Callout tone="warn">
-        Ẩn một lĩnh vực sẽ làm bài học của lĩnh vực đó biến mất khỏi lộ trình học viên. Tiến độ đã có vẫn được giữ nguyên.
+        Ẩn một lĩnh vực sẽ làm bài học của lĩnh vực đó biến mất khỏi lộ trình học viên. Tiến độ đã có vẫn được giữ
+        nguyên.
       </Callout>
       {error && <ErrorCallout error={error} onRetry={reload} />}
       <div className={styles.grid3}>

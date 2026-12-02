@@ -47,7 +47,10 @@ export default function PlacementTestPage() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
   const target = String(level || "").toUpperCase();
-  const domains = (params.get("domains") || domain || "").split(",").map((d) => d.trim()).filter(Boolean);
+  const domains = (params.get("domains") || domain || "")
+    .split(",")
+    .map((d) => d.trim())
+    .filter(Boolean);
   const returnTo = params.get("return") || "/learn";
   useDocumentTitle(`Kiểm tra trình độ ${target}`);
 
@@ -205,7 +208,10 @@ export default function PlacementTestPage() {
             </div>
             <ol className={styles.scale}>
               {CEFR_LEVELS.map((value) => (
-                <li key={value} className={clsx(value === (reached || target) && (passed ? styles.scaleOn : styles.scaleTarget))}>
+                <li
+                  key={value}
+                  className={clsx(value === (reached || target) && (passed ? styles.scaleOn : styles.scaleTarget))}
+                >
                   <b>{value}</b>
                   <span>{CEFR_LABEL[value]}</span>
                   {value === (reached || target) && <small>{passed ? "Cấp mới" : "Mục tiêu"}</small>}
@@ -214,7 +220,8 @@ export default function PlacementTestPage() {
             </ol>
           </section>
           <Callout tone="info">
-            Kết quả chỉ dùng để mở cấp độ trong lộ trình. Bài kiểm tra không thay đổi điểm Mastery hay lịch ôn FSRS của bạn.
+            Kết quả chỉ dùng để mở cấp độ trong lộ trình. Bài kiểm tra không thay đổi điểm Mastery hay lịch ôn FSRS của
+            bạn.
           </Callout>
           {wrong.length > 0 && (
             <details className={styles.review}>
@@ -337,7 +344,12 @@ export default function PlacementTestPage() {
 
       <div className={styles.actionbar}>
         <div className={styles.actionInner}>
-          <Button variant="ghost" iconLeft={<Icon as={ArrowLeft} />} onClick={() => setCurrent(current - 1)} disabled={current === 0}>
+          <Button
+            variant="ghost"
+            iconLeft={<Icon as={ArrowLeft} />}
+            onClick={() => setCurrent(current - 1)}
+            disabled={current === 0}
+          >
             Câu trước
           </Button>
           <Button

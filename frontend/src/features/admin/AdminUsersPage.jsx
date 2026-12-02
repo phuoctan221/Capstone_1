@@ -73,33 +73,35 @@ export default function AdminUsersPage() {
     }
   };
 
-  const dialog = action && {
-    role: {
-      title: action.user.role === "admin" ? "Gỡ quyền quản trị?" : "Cấp quyền quản trị?",
-      description:
-        action.user.role === "admin"
-          ? `${action.user.email} sẽ trở thành học viên và không vào được trang quản trị.`
-          : `${action.user.email} sẽ có toàn quyền quản lý người dùng và nội dung.`,
-      confirmLabel: action.user.role === "admin" ? "Gỡ quyền" : "Cấp quyền",
-      tone: "primary",
-    },
-    lock: {
-      title: action.user.is_active ? "Khóa tài khoản?" : "Mở khóa tài khoản?",
-      description: action.user.is_active
-        ? `${action.user.email} bị đăng xuất ngay trên mọi thiết bị và không đăng nhập được cho tới khi mở khóa.`
-        : `${action.user.email} có thể đăng nhập lại.`,
-      confirmLabel: action.user.is_active ? "Khóa tài khoản" : "Mở khóa",
-      tone: action.user.is_active ? "danger" : "primary",
-    },
-    delete: {
-      title: "Xóa tài khoản và toàn bộ dữ liệu học?",
-      description: "Tiến độ, lịch ôn và lịch sử của người dùng này bị xóa vĩnh viễn. Không thể hoàn tác.",
-      confirmLabel: "Xóa vĩnh viễn",
-      tone: "danger",
-      requireText: action.user.email,
-      requireLabel: "Nhập email của tài khoản để xác nhận",
-    },
-  }[action.type];
+  const dialog =
+    action &&
+    {
+      role: {
+        title: action.user.role === "admin" ? "Gỡ quyền quản trị?" : "Cấp quyền quản trị?",
+        description:
+          action.user.role === "admin"
+            ? `${action.user.email} sẽ trở thành học viên và không vào được trang quản trị.`
+            : `${action.user.email} sẽ có toàn quyền quản lý người dùng và nội dung.`,
+        confirmLabel: action.user.role === "admin" ? "Gỡ quyền" : "Cấp quyền",
+        tone: "primary",
+      },
+      lock: {
+        title: action.user.is_active ? "Khóa tài khoản?" : "Mở khóa tài khoản?",
+        description: action.user.is_active
+          ? `${action.user.email} bị đăng xuất ngay trên mọi thiết bị và không đăng nhập được cho tới khi mở khóa.`
+          : `${action.user.email} có thể đăng nhập lại.`,
+        confirmLabel: action.user.is_active ? "Khóa tài khoản" : "Mở khóa",
+        tone: action.user.is_active ? "danger" : "primary",
+      },
+      delete: {
+        title: "Xóa tài khoản và toàn bộ dữ liệu học?",
+        description: "Tiến độ, lịch ôn và lịch sử của người dùng này bị xóa vĩnh viễn. Không thể hoàn tác.",
+        confirmLabel: "Xóa vĩnh viễn",
+        tone: "danger",
+        requireText: action.user.email,
+        requireLabel: "Nhập email của tài khoản để xác nhận",
+      },
+    }[action.type];
 
   return (
     <div className={styles.page}>
@@ -187,7 +189,11 @@ export default function AdminUsersPage() {
           {
             key: "role",
             header: "Vai trò",
-            render: (row) => <Pill tone={row.role === "admin" ? "meaning" : "neutral"}>{row.role === "admin" ? "Quản trị" : "Học viên"}</Pill>,
+            render: (row) => (
+              <Pill tone={row.role === "admin" ? "meaning" : "neutral"}>
+                {row.role === "admin" ? "Quản trị" : "Học viên"}
+              </Pill>
+            ),
           },
           {
             key: "status",
@@ -217,14 +223,27 @@ export default function AdminUsersPage() {
                     <MenuItem icon={Eye} to={`/admin/users/${encodeURIComponent(row.id)}`}>
                       Xem chi tiết
                     </MenuItem>
-                    <MenuItem icon={row.role === "admin" ? UserRound : ShieldCheck} disabled={self} onSelect={() => setAction({ type: "role", user: row })}>
+                    <MenuItem
+                      icon={row.role === "admin" ? UserRound : ShieldCheck}
+                      disabled={self}
+                      onSelect={() => setAction({ type: "role", user: row })}
+                    >
                       {row.role === "admin" ? "Chuyển thành học viên" : "Cấp quyền quản trị"}
                     </MenuItem>
-                    <MenuItem icon={row.is_active ? Lock : LockOpen} disabled={self} onSelect={() => setAction({ type: "lock", user: row })}>
+                    <MenuItem
+                      icon={row.is_active ? Lock : LockOpen}
+                      disabled={self}
+                      onSelect={() => setAction({ type: "lock", user: row })}
+                    >
                       {row.is_active ? "Khóa tài khoản" : "Mở khóa tài khoản"}
                     </MenuItem>
                     <MenuSeparator />
-                    <MenuItem icon={Trash2} tone="danger" disabled={self} onSelect={() => setAction({ type: "delete", user: row })}>
+                    <MenuItem
+                      icon={Trash2}
+                      tone="danger"
+                      disabled={self}
+                      onSelect={() => setAction({ type: "delete", user: row })}
+                    >
                       Xóa tài khoản
                     </MenuItem>
                   </Menu>

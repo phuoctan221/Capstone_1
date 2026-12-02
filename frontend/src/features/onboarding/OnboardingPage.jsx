@@ -83,7 +83,11 @@ export default function OnboardingPage() {
       <main id="main-content" className={styles.main}>
         <ol className={styles.stepper} aria-label="Các bước thiết lập">
           {STEPS.map((label, index) => (
-            <li key={label} className={clsx(index < step && styles.done, index === step && styles.current)} aria-current={index === step ? "step" : undefined}>
+            <li
+              key={label}
+              className={clsx(index < step && styles.done, index === step && styles.current)}
+              aria-current={index === step ? "step" : undefined}
+            >
               <span className={styles.stepNum}>{index < step ? <Icon as={Check} size={14} /> : index + 1}</span>
               {label}
             </li>
@@ -96,13 +100,21 @@ export default function OnboardingPage() {
               <h1 id="step-title" className={styles.title}>
                 Chào {user?.username || "bạn"}, bạn muốn học từ vựng cho lĩnh vực nào?
               </h1>
-              <p className={styles.lead}>Chọn một hoặc nhiều lĩnh vực. Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào.</p>
+              <p className={styles.lead}>
+                Chọn một hoặc nhiều lĩnh vực. Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào.
+              </p>
               <div className={styles.domains} role="group" aria-label="Lĩnh vực">
                 {DOMAIN_ORDER.map((id) => {
                   const meta = DOMAIN_META[id];
                   const on = interests.includes(id);
                   return (
-                    <button key={id} type="button" aria-pressed={on} className={clsx(styles.domain, on && styles.domainOn)} onClick={() => toggle(id)}>
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={on}
+                      className={clsx(styles.domain, on && styles.domainOn)}
+                      onClick={() => toggle(id)}
+                    >
                       <span className={clsx(styles.domainIcon, styles[`icon-${id}`])} aria-hidden="true">
                         <Icon as={meta.icon} size={22} />
                       </span>
@@ -132,7 +144,13 @@ export default function OnboardingPage() {
                 options={[5, 10, 15, 20].map((value) => ({ value, label: `${value} từ` }))}
                 className={styles.goal}
               />
-              <p className={styles.hint}>{goal <= 5 ? "Nhẹ nhàng — phù hợp ngày bận." : goal >= 20 ? "Tăng tốc — cần khoảng 15–20 phút mỗi ngày." : "Cân bằng — được nhiều người chọn."}</p>
+              <p className={styles.hint}>
+                {goal <= 5
+                  ? "Nhẹ nhàng — phù hợp ngày bận."
+                  : goal >= 20
+                    ? "Tăng tốc — cần khoảng 15–20 phút mỗi ngày."
+                    : "Cân bằng — được nhiều người chọn."}
+              </p>
             </>
           )}
 
@@ -144,7 +162,12 @@ export default function OnboardingPage() {
               <fieldset className={styles.modes}>
                 <legend className="sr-only">Cách xác định trình độ</legend>
                 {[
-                  { id: "manual", icon: ListChecks, title: "Tự chọn cấp độ", text: "Chọn cấp CEFR bạn thấy phù hợp, bắt đầu học ngay." },
+                  {
+                    id: "manual",
+                    icon: ListChecks,
+                    title: "Tự chọn cấp độ",
+                    text: "Chọn cấp CEFR bạn thấy phù hợp, bắt đầu học ngay.",
+                  },
                   {
                     id: "placement",
                     icon: ClipboardCheck,
@@ -154,7 +177,12 @@ export default function OnboardingPage() {
                   },
                 ].map((option) => (
                   <label key={option.id} className={clsx(styles.mode, mode === option.id && styles.modeOn)}>
-                    <input type="radio" name="level-mode" checked={mode === option.id} onChange={() => setMode(option.id)} />
+                    <input
+                      type="radio"
+                      name="level-mode"
+                      checked={mode === option.id}
+                      onChange={() => setMode(option.id)}
+                    />
                     <Icon as={option.icon} />
                     <span>
                       <strong>
@@ -182,8 +210,9 @@ export default function OnboardingPage() {
               </div>
               {mode === "placement" && (
                 <Callout tone="info">
-                  Bạn bắt đầu ở {level}. Sau khi hoàn tất, bài kiểm tra cấp {CEFR_LEVELS[Math.min(CEFR_LEVELS.indexOf(level) + 1, 5)]} sẽ mở
-                  ngay. Bài kiểm tra là tính năng mở rộng, không thay đổi điểm Mastery hay lịch ôn.
+                  Bạn bắt đầu ở {level}. Sau khi hoàn tất, bài kiểm tra cấp{" "}
+                  {CEFR_LEVELS[Math.min(CEFR_LEVELS.indexOf(level) + 1, 5)]} sẽ mở ngay. Bài kiểm tra là tính năng mở
+                  rộng, không thay đổi điểm Mastery hay lịch ôn.
                 </Callout>
               )}
             </>
@@ -197,13 +226,24 @@ export default function OnboardingPage() {
 
           <div className={styles.footer}>
             {step > 0 ? (
-              <Button variant="ghost" iconLeft={<Icon as={ArrowLeft} />} onClick={() => setStep(step - 1)} disabled={saving}>
+              <Button
+                variant="ghost"
+                iconLeft={<Icon as={ArrowLeft} />}
+                onClick={() => setStep(step - 1)}
+                disabled={saving}
+              >
                 Quay lại
               </Button>
             ) : (
               <span />
             )}
-            <Button variant="primary" size="lg" iconRight={step < 2 ? <Icon as={ArrowRight} /> : null} onClick={next} loading={saving}>
+            <Button
+              variant="primary"
+              size="lg"
+              iconRight={step < 2 ? <Icon as={ArrowRight} /> : null}
+              onClick={next}
+              loading={saving}
+            >
               {step < 2 ? "Tiếp tục" : mode === "placement" ? "Hoàn tất và làm bài kiểm tra" : "Bắt đầu học"}
             </Button>
           </div>

@@ -85,7 +85,12 @@ export default function AdminDashboardPage() {
           hint={`${formatNumber(s.users?.admins)} quản trị viên · ${formatNumber(s.users?.regular)} học viên`}
           icon={Users}
         />
-        <StatCard label="Từ vựng trong kho" value={formatNumber(s.vocabularies?.total)} hint="Trên 3 lĩnh vực" icon={BookOpen} />
+        <StatCard
+          label="Từ vựng trong kho"
+          value={formatNumber(s.vocabularies?.total)}
+          hint="Trên 3 lĩnh vực"
+          icon={BookOpen}
+        />
         <StatCard
           label="Câu hỏi đang dùng"
           value={formatNumber(s.exercises?.active)}
@@ -102,7 +107,11 @@ export default function AdminDashboardPage() {
 
       <div className={styles.row}>
         <Card aria-labelledby="activity-title">
-          <CardHeader id="activity-title" title="Hoạt động học" subtitle={`Lượt trả lời mỗi ngày · ${days} ngày gần nhất`} />
+          <CardHeader
+            id="activity-title"
+            title="Hoạt động học"
+            subtitle={`Lượt trả lời mỗi ngày · ${days} ngày gần nhất`}
+          />
           {activity.error && <ErrorCallout error={activity.error} onRetry={activity.reload} />}
           {series.length > 0 && (
             <ChartFrame
@@ -134,7 +143,11 @@ export default function AdminDashboardPage() {
         </Card>
 
         <Card aria-labelledby="content-title">
-          <CardHeader id="content-title" title="Chất lượng nội dung" action={<Link to="/admin/vocabulary">Mở kho từ</Link>} />
+          <CardHeader
+            id="content-title"
+            title="Chất lượng nội dung"
+            action={<Link to="/admin/vocabulary">Mở kho từ</Link>}
+          />
           <ul className={styles.list}>
             {DOMAIN_ORDER.map((id) => (
               <li key={id}>
@@ -177,15 +190,23 @@ export default function AdminDashboardPage() {
           </ul>
         </Card>
         <Card aria-labelledby="services-title">
-          <CardHeader id="services-title" title="Cấu hình dịch vụ mở rộng" subtitle="Trạng thái cấu hình, không phải giám sát thời gian thực." />
+          <CardHeader
+            id="services-title"
+            title="Cấu hình dịch vụ mở rộng"
+            subtitle="Trạng thái cấu hình, không phải giám sát thời gian thực."
+          />
           <ul className={styles.list}>
             <li>
               <span>AI (Gemini) · Truyện AI, phân tích lỗi</span>
-              <Pill tone={s.services?.gemini?.configured ? "ok" : "warn"}>{s.services?.gemini?.configured ? "Đã cấu hình" : "Chưa cấu hình"}</Pill>
+              <Pill tone={s.services?.gemini?.configured ? "ok" : "warn"}>
+                {s.services?.gemini?.configured ? "Đã cấu hình" : "Chưa cấu hình"}
+              </Pill>
             </li>
             <li>
               <span>Chấm phát âm ({s.services?.pronunciation?.provider || "—"})</span>
-              <Pill tone={s.services?.pronunciation?.ready ? "ok" : "warn"}>{s.services?.pronunciation?.ready ? "Sẵn sàng" : "Chưa có khóa API"}</Pill>
+              <Pill tone={s.services?.pronunciation?.ready ? "ok" : "warn"}>
+                {s.services?.pronunciation?.ready ? "Sẵn sàng" : "Chưa có khóa API"}
+              </Pill>
             </li>
           </ul>
         </Card>

@@ -40,14 +40,20 @@ export default function ConfirmDialog({
   if (!open) return null;
 
   return createPortal(
-    <div className="sv-confirm-overlay" onClick={onCancel} role="presentation">
+    <div
+      className="sv-confirm-overlay"
+      onClick={(event) => {
+        // Close only when the backdrop itself is clicked (Esc is handled above).
+        if (event.target === event.currentTarget) onCancel();
+      }}
+      role="presentation"
+    >
       <div
         className="sv-confirm-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sv-confirm-title"
         aria-describedby="sv-confirm-message"
-        onClick={(event) => event.stopPropagation()}
       >
         <span className={`sv-confirm-icon${danger ? " danger" : ""}`} aria-hidden="true">
           {POWER_ICON}
