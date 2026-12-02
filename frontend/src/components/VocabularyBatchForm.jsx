@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { generateBatchWithAI } from "../services/vocabularyService";
+import { formatApiError } from "../constants/domains";
 
 const TOPICS = [
   "general",
@@ -43,7 +44,7 @@ export default function VocabularyBatchForm({ onCreated }) {
       setResult(data);
       if (data.saved > 0) onCreated?.();
     } catch (err) {
-      setError(err.response?.data?.detail || "Tạo hàng loạt thất bại");
+      setError(formatApiError(err, "Tạo hàng loạt thất bại"));
     } finally {
       setLoading(false);
     }

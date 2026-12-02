@@ -139,8 +139,7 @@ export default function ProfilePage() {
       });
       setOk("Đã cập nhật hồ sơ cá nhân.");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : "Không thể cập nhật hồ sơ. Vui lòng thử lại.");
+      setError(formatApiError(err, "Không thể cập nhật hồ sơ. Vui lòng thử lại."));
     } finally {
       setSaving(false);
     }
@@ -182,8 +181,7 @@ export default function ProfilePage() {
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setPwError(typeof detail === "string" ? detail : "Không thể đổi mật khẩu. Vui lòng thử lại.");
+      setPwError(formatApiError(err, "Không thể đổi mật khẩu. Vui lòng thử lại."));
     } finally {
       setChangingPw(false);
     }
@@ -211,9 +209,8 @@ export default function ProfilePage() {
       setAvatarPreviewUrl("");
       setAvatarMessage("Ảnh đại diện đã được cập nhật.");
     } catch (err) {
-      const detail = err.response?.data?.detail;
       setAvatarPreviewUrl("");
-      setAvatarError(typeof detail === "string" ? detail : "Không thể tải ảnh đại diện. Vui lòng thử lại.");
+      setAvatarError(formatApiError(err, "Không thể tải ảnh đại diện. Vui lòng thử lại."));
     } finally {
       setUploadingAvatar(false);
     }

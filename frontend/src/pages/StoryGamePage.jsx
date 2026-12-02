@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import { formatApiError } from "../constants/domains";
 import "./StoryGamePage.css";
 
 const TOPICS = { daily: "Đời sống", work: "Công việc", travel: "Du lịch", school: "Trường học", technology: "Công nghệ" };
 const TONES = { warm: "Ấm áp", funny: "Hài hước", serious: "Nghiêm túc", adventure: "Phiêu lưu" };
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
-const message = e => typeof e.response?.data?.detail === "string" ? e.response.data.detail : "Chưa tải được nội dung. Bạn thử lại nhé.";
+const message = e => formatApiError(e, "Chưa tải được nội dung. Bạn thử lại nhé.");
 
 function BookIcon({ className = "" }) {
   return <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M16 8c-4-3-8-3-12-2v21c4-1 8-1 12 2 4-3 8-3 12-2V6c-4-1-8-1-12 2Zm0 0v21" /><path d="M8 11h4m-4 5h4m8-5h4m-4 5h4" /></svg>;

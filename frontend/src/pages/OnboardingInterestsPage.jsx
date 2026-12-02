@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeOnboarding } from "../services/authService";
+import { formatApiError } from "../constants/domains";
 
 const INTERESTS = [
   { value: "general", label: "General English" },
@@ -38,8 +39,7 @@ export default function OnboardingInterestsPage() {
       sessionStorage.removeItem("onb_level");
       navigate("/dashboard");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : "Không thể lưu hồ sơ. Vui lòng thử lại.");
+      setError(formatApiError(err, "Không thể lưu hồ sơ. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }
