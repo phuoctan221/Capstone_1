@@ -48,6 +48,19 @@ export default function Navbar() {
           <NavLink to="/speaking" className={linkClass}>Luyện nói</NavLink>
           <NavLink to="/games" className={linkClass}>Game</NavLink>
           <NavLink to="/vocabulary" className={linkClass}>Từ vựng</NavLink>
+          <div className="sv-mobile-account">
+            <NavLink to="/profile" className={linkClass}>Hồ sơ</NavLink>
+            <button
+              type="button"
+              className="sv-nav-link sv-mobile-logout"
+              onClick={() => {
+                setOpen(false);
+                setAskLogout(true);
+              }}
+            >
+              ↪ Đăng xuất
+            </button>
+          </div>
         </nav>
         <div className="sv-navbar-right">
           <Link className="sv-user-chip" to="/profile" title={user?.email || "Hồ sơ"}>
