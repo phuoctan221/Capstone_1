@@ -1,0 +1,329 @@
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.swatchLine {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.tableToggle {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tableToggle summary {
+  cursor: pointer;
+  width: fit-content;
+  border-radius: var(--r-sm);
+}
+.tableToggle summary:hover {
+  color: var(--ink);
+}
+.tableWrap {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 100%;
+}
+.table th,
+.table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.table td {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar chart */
+.bars {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+.yAxis {
+  height: var(--plot-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: var(--subtle);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-6px);
+}
+.plot {
+  position: relative;
+  min-width: 0;
+}
+.grid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--plot-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.grid span {
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+.grid span:last-child {
+  background: var(--line-2);
+}
+.columns {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+.column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.barArea {
+  position: relative;
+  width: 100%;
+  height: var(--plot-h);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.bar {
+  width: min(48px, 70%);
+  border-radius: 4px 4px 0 0;
+  background: #9ed0bc;
+  transition: height 0.3s ease;
+}
+.barStrong {
+  background: var(--brand);
+}
+.barValue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.xLabel {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.xLabelStrong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tooltip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+}
+
+/* Line chart */
+.lineWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.lineWrap svg {
+  display: block;
+  overflow: visible;
+}
+.gridLine {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.axisText {
+  fill: var(--subtle);
+  font-size: 11px;
+  font-family: var(--font-ui);
+}
+.endLabel {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+}
+.crosshair {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.lineTooltip {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+}
+.lineTooltip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lineTooltip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Stacked bars */
+.stackList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stackRow {
+  display: grid;
+  grid-template-columns: 150px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.stackLabel {
+  color: var(--ink-2);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stackTrack {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.stackSeg {
+  display: block;
+  height: 100%;
+}
+.stackValue {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stackValue small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Heatmap */
+.heatWrap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  overflow-x: auto;
+}
+.heatDays {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--subtle);
+  line-height: 13px;
+}
+.heat {
+  display: flex;
+  gap: 3px;
+}
+.heatCol {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+}
+.heatCell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.heatPad {
+  width: 13px;
+  height: 13px;
+}
+.heatLegend {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.heatLegend span:first-child {
+  margin-right: 4px;
+}
+.heatLegend span:last-child {
+  margin-left: 4px;
+}
+
+@media (max-width: 767px) {
+  .stackRow {
+    grid-template-columns: 1fr 70px;
+  }
+  .stackLabel {
+    grid-column: 1 / -1;
+  }
+  .columns {
+    gap: 4px;
+  }
+}

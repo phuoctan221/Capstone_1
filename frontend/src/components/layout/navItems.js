@@ -4,6 +4,7 @@ import {
   Database,
   Gauge,
   GraduationCap,
+  History,
   House,
   Layers,
   ListChecks,
@@ -22,7 +23,7 @@ import {
  * - `tab` puts the item in the mobile bottom tab bar (`short` is its label).
  *
  * Items for screens that do not exist yet are added in the phase that builds them
- * (Lịch sử học → Phase 3, Nhập dữ liệu → Phase 4) so the nav never links to a
+ * (e.g. Nhập dữ liệu → Phase 4) so the nav never links to a
  * missing page.
  */
 export const LEARNER_NAV = [
@@ -37,7 +38,10 @@ export const LEARNER_NAV = [
   },
   {
     group: "Theo dõi",
-    items: [{ to: "/progress", label: "Tiến độ", icon: ChartLine, tab: true }],
+    items: [
+      { to: "/progress", label: "Tiến độ", icon: ChartLine, tab: true },
+      { to: "/history", label: "Lịch sử học", icon: History },
+    ],
   },
   {
     group: "Mở rộng",

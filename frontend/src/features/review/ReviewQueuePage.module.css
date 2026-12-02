@@ -1,0 +1,149 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.modes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  min-width: 0;
+}
+.modeCard {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.modeCard input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--brand);
+  flex: none;
+  cursor: pointer;
+}
+.modeCard strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.modeCard .muted {
+  font-size: 13.5px;
+}
+.modeOn {
+  border: 1.5px solid var(--brand);
+  background: var(--brand-50);
+}
+.modeCard:focus-within {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.dist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.distHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+.distBar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.distLegend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.distLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.distLegend b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.wordCell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hw {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--ink);
+}
+.hw:hover {
+  text-decoration: underline;
+}
+.recall {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.recallMeter {
+  width: 110px;
+}
+
+@media (max-width: 1279px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .modes {
+    grid-template-columns: 1fr;
+  }
+}

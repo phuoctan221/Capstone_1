@@ -1,0 +1,244 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.center {
+  width: 760px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Bottom padding reserves room for the action/feedback bar (no layout shift). */
+.stage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 40px 24px 170px;
+}
+.stageFeedback {
+  padding-bottom: 220px;
+}
+.card {
+  width: 760px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.meaning {
+  background: var(--meaning);
+}
+.spelling {
+  background: var(--spelling);
+}
+.context {
+  background: var(--context);
+}
+
+.promptRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.promptWord {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.promptMeaning {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.promptSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.promptSub b {
+  color: var(--ink-2);
+}
+.ipa {
+  color: var(--muted);
+}
+.pos {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.bigInput {
+  width: 100%;
+  height: 68px;
+  padding: 0 22px;
+  border: 2px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.02em;
+  outline: none;
+}
+.bigInput:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px rgba(11, 110, 79, 0.12);
+}
+.bigInput:disabled {
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.bigInputOk:disabled {
+  border-color: var(--good);
+  background: var(--good-50);
+  color: var(--ink);
+}
+
+.cloze {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.blank {
+  display: inline-block;
+  min-width: 150px;
+  margin: 0 6px;
+  padding: 0 6px;
+  border-bottom: 3px solid var(--context);
+  color: #0a6b7a;
+  text-align: center;
+}
+
+.hintChip {
+  align-self: flex-start;
+}
+.hintNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.diffCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.diffOk {
+  border-color: #9ed0bc;
+}
+.diffLabel {
+  color: var(--muted);
+  font-size: 13px;
+}
+.diffWord {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.bad {
+  color: var(--danger-text);
+  background: var(--again-50);
+  border-bottom: 2px solid var(--again);
+}
+.good {
+  color: var(--good);
+  background: var(--good-50);
+  border-bottom: 2px solid var(--good);
+}
+.skipped {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.actionInner {
+  width: 760px;
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.keys {
+  margin-left: auto;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+.check {
+  min-width: 180px;
+}
+
+@media (max-width: 767px) {
+  .stage {
+    padding: 20px 16px 150px;
+  }
+  .promptWord {
+    font-size: 40px;
+  }
+  .promptMeaning {
+    font-size: 26px;
+  }
+  .cloze {
+    font-size: 21px;
+  }
+  .diff {
+    grid-template-columns: 1fr;
+  }
+  .keys {
+    display: none;
+  }
+  .actionbar {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .check {
+    flex: 1;
+    min-width: 0;
+  }
+}

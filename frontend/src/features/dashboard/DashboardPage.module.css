@@ -1,0 +1,299 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.rowA {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.rowB {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.small {
+  font-size: 12.5px;
+  margin-top: 10px;
+}
+
+.plan {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+.planBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.planStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.planStats div {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.planStats div + div {
+  border-left: 1px solid var(--line);
+}
+.planStats dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.planStats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week {
+  list-style: none;
+  margin: 16px 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.weekDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.weekBlock {
+  width: 100%;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--sunken);
+}
+.weekDone {
+  background: var(--marigold);
+}
+.weekToday {
+  background: transparent;
+  border: 2px dashed var(--marigold);
+}
+.weekLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.level {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.levelRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.skillCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.skillWeak {
+  border-color: #f1d7ae;
+  background: #fffbf4;
+}
+.skillHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.skillName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.skillValue {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.meaning {
+  background: var(--meaning);
+}
+.spelling {
+  background: var(--spelling);
+}
+.context {
+  background: var(--context);
+}
+.skillFoot {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.domainList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.domainRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+}
+.domainRow + .domainRow {
+  border-top: 1px solid var(--line);
+}
+.domainIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+.icon-general {
+  background: #eef1f4;
+  color: #3a4656;
+}
+.icon-technology {
+  background: #e6eefb;
+  color: #1e4fb8;
+}
+.icon-business {
+  background: #fbefe3;
+  color: #8a4b0f;
+}
+.domainMain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.domainName {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.domainName:hover {
+  text-decoration: underline;
+}
+.domainNums {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.domainNums b {
+  color: var(--ink);
+}
+
+.attention {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.attentionRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.1fr) auto minmax(0, 1.4fr) 64px 90px 28px;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+}
+.attentionRow + .attentionRow {
+  border-top: 1px solid var(--line);
+}
+.hw {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.hw:hover {
+  text-decoration: underline;
+}
+.attentionRow .meaning {
+  background: none;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attSkill {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.attentionRow b {
+  text-align: right;
+}
+
+@media (max-width: 1279px) {
+  .rowA,
+  .rowB {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .plan {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .planStats {
+    grid-template-columns: 1fr;
+  }
+  .planStats div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .skillGrid {
+    grid-template-columns: 1fr;
+  }
+  .attentionRow {
+    grid-template-columns: 1fr auto;
+  }
+  .attentionRow .meaning,
+  .attSkill,
+  .attMeter {
+    grid-column: 1 / -1;
+  }
+}

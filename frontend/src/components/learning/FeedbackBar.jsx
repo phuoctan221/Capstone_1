@@ -67,9 +67,7 @@ export default function FeedbackBar({ result, onContinue, continueLabel = "Tiế
       result.nextReviewScheduled === false
         ? [
             "Ôn lại theo lịch hiện tại",
-            when === "đã đến hạn"
-              ? `đã đến hạn (${formatDate(result.nextReviewAt)})`
-              : `${when} (${formatDate(result.nextReviewAt)})`,
+            when === "đã đến hạn" ? "đã có trong hàng đợi ôn tập" : `${when} (${formatDate(result.nextReviewAt)})`,
           ]
         : ["Ôn lại", when];
   }

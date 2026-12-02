@@ -65,6 +65,7 @@ export default OptionCard;
  * @param {Record<string, 'correct'|'wrong'|'removed'|'dimmed'>} [props.states] Overrides per value.
  * @param {boolean} [props.disabled] Locks the choice (after checking).
  * @param {boolean} [props.hotkeys=true] Enable the 1–4 shortcuts.
+ * @param {() => void} [props.onEnter] Enter on the already selected option (e.g. "Kiểm tra").
  */
 export function OptionGroup({
   label,
@@ -74,6 +75,7 @@ export function OptionGroup({
   states = {},
   disabled = false,
   hotkeys = true,
+  onEnter,
   className,
 }) {
   const refs = useRef([]);
@@ -96,6 +98,12 @@ export function OptionGroup({
   );
 
   const onKeyDown = (event, index) => {
+    if (event.key === "Enter" && onEnter && !disabled) {
+      event.preventDefault();
+      if (options[index].value === value) onEnter();
+      else if (selectable(options[index])) onChange(options[index].value);
+      return;
+    }
     const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
     if (!delta) return;
     event.preventDefault();

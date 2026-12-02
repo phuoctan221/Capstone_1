@@ -42,6 +42,8 @@ class LessonUpdate(BaseModel):
 class UserProgressOut(BaseModel):
     xp: int = 0
     level: int = 1
+    level_floor_xp: int | None = None
+    next_level_xp: int | None = None
     streak: int = 0
     last_study_date: datetime | None = None
     words_learned: int = 0

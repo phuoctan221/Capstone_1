@@ -1,10 +1,11 @@
 import logging
+from datetime import datetime, timezone
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.models.lesson import BatchMistakeAnalysisRequest, QuizResultOut, QuizSubmit
-from app.services import ai_service, lesson_service, quiz_service, progress_service
+from app.services import ai_service, lesson_service, quiz_service, progress_service, word_insights
 from app.services.ai_rate_limit import limit
 from app.services.auth_service import get_current_user
 
@@ -21,6 +22,7 @@ async def list_lessons(user: dict = Depends(get_current_user)):
 async def get_lesson(
     lesson_id: str,
     unit: int | None = Query(None, ge=1),
+    with_state: bool = False,
     user: dict = Depends(get_current_user),
 ):
     try:
@@ -29,6 +31,12 @@ async def get_lesson(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
+    if with_state:
+        # Additive: this learner's status + Mastery per word (learning path panel).
+        states = await word_insights.user_states_by_vocab(user["id"])
+        now = datetime.now(timezone.utc)
+        for word in lesson.get("words") or []:
+            word["user_state"] = word_insights.state_summary(states.get(word["id"]), now)
     return lesson
 
 

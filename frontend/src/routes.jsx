@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import {
   RedirectIfAuthed,
   RequireAuth,
@@ -26,18 +26,20 @@ const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
 const OnboardingLevelPage = lazy(() => import("./pages/OnboardingLevelPage"));
 const OnboardingInterestsPage = lazy(() => import("./pages/OnboardingInterestsPage"));
 
-// Learner
-const DashboardPage = lazy(() => import("./pages/DashboardPage"));
-const LearnPage = lazy(() => import("./pages/LearnPage"));
-const LessonPage = lazy(() => import("./pages/LessonPage"));
-const FlashcardPage = lazy(() => import("./pages/FlashcardPage"));
-const VocabularyPage = lazy(() => import("./pages/VocabularyPage"));
-const ProgressPage = lazy(() => import("./pages/ProgressPage"));
-const ProfilePage = lazy(() => import("./pages/ProfilePage"));
-const OnboardingSettingsPage = lazy(() => import("./pages/OnboardingSettingsPage"));
+// Learner (Phase 3)
+const DashboardPage = lazy(() => import("./features/dashboard/DashboardPage"));
+const LearningPathPage = lazy(() => import("./features/learn/LearningPathPage"));
+const ReviewQueuePage = lazy(() => import("./features/review/ReviewQueuePage"));
+const CatalogPage = lazy(() => import("./features/vocabulary/CatalogPage"));
+const WordDetailPage = lazy(() => import("./features/vocabulary/WordDetailPage"));
+const ProgressPage = lazy(() => import("./features/progress/ProgressPage"));
+const HistoryPage = lazy(() => import("./features/progress/HistoryPage"));
+const ProfilePage = lazy(() => import("./features/profile/ProfilePage"));
 
-// Focus mode (exercises / tests)
-const PracticePage = lazy(() => import("./pages/PracticePage"));
+// Focus mode (exercises / flashcards / tests)
+const SessionPage = lazy(() => import("./features/learn/SessionPage"));
+const SessionSummaryPage = lazy(() => import("./features/learn/SessionSummaryPage"));
+const FlashcardsPage = lazy(() => import("./features/review/FlashcardsPage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
 const AssessmentPage = lazy(() => import("./pages/AssessmentPage"));
 
@@ -62,6 +64,16 @@ const UiShowcase = import.meta.env.DEV ? lazy(() => import("./features/dev/UiSho
 function MovedTo({ to }) {
   const { search, hash } = useLocation();
   return <Navigate to={`${to}${search}${hash}`} replace />;
+}
+
+/** /lessons/:slug (old lesson page, old per-skill practice) -> learning path with that lesson selected. */
+function LessonMoved() {
+  const { lessonId = "" } = useParams();
+  const { search } = useLocation();
+  const unit = new URLSearchParams(search).get("unit");
+  const domain = lessonId.split("-")[0];
+  const query = new URLSearchParams({ domain, lesson: lessonId, ...(unit ? { unit } : {}) });
+  return <Navigate to={`/learn?${query}`} replace />;
 }
 
 /** Learners opening an admin URL keep their navigation and see the 403 page. */
@@ -98,20 +110,24 @@ export default function AppRoutes() {
         <Route element={<RequireOnboarded />}>
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/learn" element={<LearnPage />} />
-            <Route path="/lessons/:lessonId" element={<LessonPage />} />
-            <Route path="/review" element={<Navigate to="/review/flashcards" replace />} />
-            <Route path="/review/flashcards" element={<FlashcardPage />} />
-            <Route path="/vocabulary" element={<VocabularyPage />} />
+            <Route path="/learn" element={<LearningPathPage />} />
+            <Route path="/review" element={<ReviewQueuePage />} />
+            <Route path="/vocabulary" element={<CatalogPage />} />
+            <Route path="/vocabulary/:id" element={<WordDetailPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/history" element={<HistoryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/settings/learning" element={<OnboardingSettingsPage />} />
             <Route path="/story" element={<StoryGamePage />} />
             <Route path="/speaking" element={<SpeakingPage />} />
           </Route>
 
+          <Route element={<FocusLayout />}>
+            <Route path="/learn/session/:sessionId" element={<SessionPage />} />
+            <Route path="/learn/session/:sessionId/summary" element={<SessionSummaryPage />} />
+            <Route path="/review/flashcards" element={<FlashcardsPage />} />
+          </Route>
+
           <Route element={<FocusLayout contained />}>
-            <Route path="/lessons/:lessonId/practice/:skill" element={<PracticePage />} />
             <Route path="/lessons/:lessonId/quiz" element={<QuizPage />} />
             <Route path="/assessments/:domain/:level" element={<AssessmentPage />} />
           </Route>
@@ -146,7 +162,10 @@ export default function AppRoutes() {
       <Route path="/flashcards" element={<MovedTo to="/review/flashcards" />} />
       <Route path="/games" element={<MovedTo to="/story" />} />
       <Route path="/games/story" element={<MovedTo to="/story" />} />
-      <Route path="/settings/onboarding" element={<MovedTo to="/settings/learning" />} />
+      <Route path="/settings/onboarding" element={<Navigate to="/profile#goals" replace />} />
+      <Route path="/settings/learning" element={<Navigate to="/profile#goals" replace />} />
+      <Route path="/lessons/:lessonId" element={<LessonMoved />} />
+      <Route path="/lessons/:lessonId/practice/:skill" element={<LessonMoved />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

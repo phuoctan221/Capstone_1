@@ -29,6 +29,8 @@ export default [
       // Exercises focus the answer box on purpose (keyboard-first flow, brief §6 Phase 6).
       "jsx-a11y/no-autofocus": "off",
       "jsx-a11y/aria-role": ["error", { ignoreNonDOM: true }],
+      // Labels often wrap the control plus a title/description block.
+      "jsx-a11y/label-has-associated-control": ["error", { depth: 4 }],
     },
   },
   {

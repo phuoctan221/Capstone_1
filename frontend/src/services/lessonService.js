@@ -12,6 +12,14 @@ export async function fetchLesson(lessonId, unit) {
   return data;
 }
 
+/** Lesson unit with this learner's status + Mastery per word (learning path panel). */
+export async function fetchLessonWithState(lessonId, unit) {
+  const { data } = await api.get(`/lessons/${encodeURIComponent(lessonId)}`, {
+    params: { with_state: true, ...(unit ? { unit } : {}) },
+  });
+  return data;
+}
+
 export async function fetchQuiz(lessonId, count = 10, unit) {
   const { data } = await api.get(`/lessons/${lessonId}/quiz`, {
     params: { count, ...(unit ? { unit } : {}) },

@@ -6,8 +6,11 @@
   background: var(--paper);
 }
 
+/* White column under the sticky sidebar so tall pages (and full-page captures) stay framed. */
 .side {
   min-width: 0;
+  background: var(--surface);
+  box-shadow: inset -1px 0 0 var(--line);
 }
 .main {
   min-width: 0;

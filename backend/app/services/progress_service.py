@@ -47,6 +47,14 @@ def level_from_xp(xp: int) -> int:
     return level
 
 
+def level_bounds(xp: int) -> tuple[int, int | None]:
+    """(XP where the current level starts, XP needed for the next level or None at max)."""
+    level = level_from_xp(xp)
+    floor = LEVEL_THRESHOLDS[level - 1]
+    nxt = LEVEL_THRESHOLDS[level] if level < len(LEVEL_THRESHOLDS) else None
+    return floor, nxt
+
+
 def normalize_answer(value: str) -> str:
     return " ".join(str(value or "").strip().casefold().split())
 
@@ -435,9 +443,12 @@ async def get_user_progress(user_id: str, user: dict | None = None) -> dict:
     )
     lessons_completed = len([value for value in completed_lessons if value])
     xp = int(user.get("xp", 0))
+    floor, nxt = level_bounds(xp)
     return {
         "xp": xp,
         "level": level_from_xp(xp),
+        "level_floor_xp": floor,
+        "next_level_xp": nxt,
         "streak": user.get("streak", 0),
         "last_study_date": user.get("last_study_date"),
         "words_learned": learned,
@@ -629,6 +640,7 @@ def _history_answer(attempt: dict) -> dict:
         "type": "answer",
         "id": attempt.get("attempt_id"),
         "session_id": attempt.get("session_id"),
+        "exercise_item_id": attempt.get("exercise_item_id"),
         "vocabulary_id": attempt.get("vocabulary_id"),
         "skill": attempt.get("skill"),
         "is_correct": bool(attempt.get("is_correct")),
