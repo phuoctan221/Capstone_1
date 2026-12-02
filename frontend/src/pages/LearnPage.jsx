@@ -97,7 +97,7 @@ export default function LearnPage() {
     <ConfirmDialog
       open={Boolean(skipTarget)}
       title="Bạn muốn chuyển đến học vượt không?"
-      message={skipTarget ? `Bạn sẽ làm bài kiểm tra cấp độ ${skipTarget.level}. Đạt từ 70% để mở khóa cấp độ ${skipTarget.targetLevel}.` : ""}
+      message={skipTarget ? `Bạn sẽ làm bài kiểm tra cấp độ ${skipTarget.level}. Đạt từ 85% để mở khóa cấp độ ${skipTarget.targetLevel}.` : ""}
       confirmText="Làm bài kiểm tra"
       cancelText="Ở lại lộ trình"
       onConfirm={startSkipAssessment}
