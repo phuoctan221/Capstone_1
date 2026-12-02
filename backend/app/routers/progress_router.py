@@ -40,6 +40,7 @@ async def history(
     domain: Literal["general", "technology", "business"] | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
+    session_id: str | None = Query(None, max_length=100),
     user: dict = Depends(get_current_user),
 ):
     return await progress_service.get_history(
@@ -52,6 +53,7 @@ async def history(
         domain=domain,
         date_from=date_from,
         date_to=date_to,
+        session_id=session_id,
     )
 
 

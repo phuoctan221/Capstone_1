@@ -685,6 +685,7 @@ async def get_history(
     domain: str | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
+    session_id: str | None = None,
 ) -> dict:
     db = get_database()
 
@@ -692,6 +693,8 @@ async def get_history(
     # the original merged answers + reviews contract.
     if kind == "answer":
         query: dict = {"user_id": user_id}
+        if session_id:
+            query["session_id"] = session_id
         if skill in SKILLS_SET:
             query["skill"] = skill
         if result in ("correct", "wrong"):

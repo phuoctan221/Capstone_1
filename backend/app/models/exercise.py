@@ -22,8 +22,12 @@ class ExerciseItemOut(BaseModel):
 
 
 class SessionCreate(BaseModel):
-    lesson_id: str
+    # Lesson session (original contract) ...
+    lesson_id: str | None = None
     unit: int | None = Field(None, ge=1)
+    # ... or a review session over chosen words / exact items (additive).
+    vocabulary_ids: list[str] | None = Field(None, max_length=50)
+    exercise_item_ids: list[str] | None = Field(None, max_length=50)
     skills: list[SkillName] = Field(
         default_factory=lambda: ["meaning", "spelling", "context"]
     )

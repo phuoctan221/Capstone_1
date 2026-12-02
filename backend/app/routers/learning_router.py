@@ -117,6 +117,15 @@ async def create_session(
     data: SessionCreate, user: dict = Depends(get_current_user)
 ):
     try:
+        if data.vocabulary_ids or data.exercise_item_ids:
+            return await session_service.create_review_session(
+                user["id"],
+                vocabulary_ids=data.vocabulary_ids or [],
+                exercise_item_ids=data.exercise_item_ids or [],
+                skills=list(data.skills),
+            )
+        if not data.lesson_id:
+            raise ValueError("lesson_id, vocabulary_ids or exercise_item_ids is required")
         return await session_service.create_session(
             user["id"],
             data.lesson_id,

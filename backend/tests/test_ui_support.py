@@ -283,6 +283,40 @@ class UiSupportApiTests(ApiTestCase):
         self.assertEqual(lookup.status_code, 200, lookup.text)
         self.assertEqual(lookup.json()["existing"], ["apple"])
 
+    # --- review sessions ----------------------------------------------------------
+
+    async def test_review_session_over_words_and_exact_items(self):
+        headers = await self.auth_headers()
+        lesson = await self.start_session(headers, count=6)
+        words = list(dict.fromkeys(item["vocabulary_id"] for item in lesson["exercises"]))[:3]
+
+        review = await self.client.post("/learning/sessions", json={"vocabulary_ids": words}, headers=headers)
+        self.assertEqual(review.status_code, 201, review.text)
+        body = review.json()
+        self.assertEqual(body["kind"], "review")
+        self.assertEqual([item["vocabulary_id"] for item in body["exercises"]], words)
+
+        for exercise in body["exercises"]:
+            await self.answer(headers, body, exercise, attempt_id=f"r-{exercise['exercise_item_id']}")
+        finished = await self.client.post(f"/learning/sessions/{body['session_id']}/finish", headers=headers)
+        self.assertEqual(finished.status_code, 200, finished.text)
+        self.assertFalse(finished.json()["lesson_completed"])
+
+        retry_ids = [lesson["exercises"][0]["exercise_item_id"]]
+        retry = await self.client.post("/learning/sessions", json={"exercise_item_ids": retry_ids}, headers=headers)
+        self.assertEqual(retry.status_code, 201, retry.text)
+        self.assertEqual([item["exercise_item_id"] for item in retry.json()["exercises"]], retry_ids)
+
+        history = (
+            await self.client.get(
+                "/progress/history", params={"type": "answer", "session_id": body["session_id"]}, headers=headers
+            )
+        ).json()
+        self.assertEqual(history["total"], len(words))
+
+        empty = await self.client.post("/learning/sessions", json={"skills": ["meaning"]}, headers=headers)
+        self.assertEqual(empty.status_code, 400)
+
     async def test_admin_views_require_admin(self):
         learner = await self.auth_headers()
         for path in ("/admin/activity", "/admin/users"):

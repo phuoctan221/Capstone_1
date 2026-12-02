@@ -32,6 +32,7 @@ def serialize_session(doc: dict) -> dict:
         "correct_count": int(doc.get("correct_count", 0)),
         "started_at": doc.get("started_at"),
         "finished_at": doc.get("finished_at"),
+        "kind": doc.get("kind", "lesson"),
     }
 
 
@@ -152,6 +153,81 @@ async def get_session(user_id: str, session_id: str) -> dict | None:
     return await db[SESSIONS].find_one(
         {"session_id": session_id, "user_id": user_id}
     )
+
+
+async def create_review_session(
+    user_id: str,
+    *,
+    vocabulary_ids: list[str],
+    exercise_item_ids: list[str],
+    skills: list[str],
+) -> dict:
+    """Session over chosen words (one item per word, its weakest allowed skill)
+    or over exact exercise items (retry). Uses existing generated items only and
+    never completes a lesson when finished."""
+    db = get_database()
+    allowed = [skill for skill in skills if skill in SKILLS_SET] or list(SKILLS_SET)
+    items: list[dict] = []
+    if exercise_item_ids:
+        found = {
+            doc["exercise_item_id"]: doc
+            async for doc in db.exercise_items.find(
+                {"exercise_item_id": {"$in": exercise_item_ids}, "active": {"$ne": False}}
+            )
+        }
+        items = [found[item_id] for item_id in dict.fromkeys(exercise_item_ids) if item_id in found]
+    else:
+        wanted = list(dict.fromkeys(vocabulary_ids))
+        by_word: dict[str, dict[str, dict]] = {}
+        async for doc in db.exercise_items.find(
+            {"vocabulary_id": {"$in": wanted}, "skill": {"$in": allowed}, "active": {"$ne": False}}
+        ):
+            by_word.setdefault(doc["vocabulary_id"], {})[doc["skill"]] = doc
+        states = {
+            doc["vocabulary_id"]: doc
+            async for doc in db.user_word_states.find({"user_id": user_id, "vocabulary_id": {"$in": wanted}})
+        }
+        order = ["meaning", "spelling", "context"]
+        for vocab_id in wanted:
+            available = by_word.get(vocab_id)
+            if not available:
+                continue
+            mastery = (states.get(vocab_id) or {}).get("mastery") or {}
+            skill = min(
+                available,
+                key=lambda name: (float(mastery.get(name, 0) or 0), order.index(name)),
+            )
+            items.append(available[skill])
+    if not items:
+        raise ValueError("No exercise items available for these words")
+
+    for vocab_id in {item["vocabulary_id"] for item in items}:
+        await learning_service.ensure_state(user_id, vocab_id)
+
+    now = datetime.now(timezone.utc)
+    session = {
+        "session_id": str(uuid4()),
+        "user_id": user_id,
+        "kind": "review",
+        "lesson_id": "review",
+        "domain": items[0].get("domain", "general"),
+        "level": items[0].get("level", "A1"),
+        "unit": None,
+        "skills": sorted({item["skill"] for item in items}),
+        "exercise_item_ids": [item["exercise_item_id"] for item in items],
+        "attempt_ids": [],
+        "status": "active",
+        "question_count": len(items),
+        "answered_count": 0,
+        "correct_count": 0,
+        "started_at": now,
+        "finished_at": None,
+    }
+    await db[SESSIONS].insert_one(session)
+    return {
+        **serialize_session(session),
+        "exercises": await exercise_service.serialize_questions_with_display(items),
+    }
 
 
 async def get_session_exercises(user_id: str, session_id: str) -> dict | None:
@@ -293,7 +369,8 @@ async def finish_session(user_id: str, session_id: str) -> dict:
 
     lesson_completed = False
     xp_gained = 0
-    if passed:
+    # Review sessions never complete a lesson.
+    if passed and session.get("kind") != "review":
         lesson = await lesson_service.get_lesson(
             session["lesson_id"], user_id, session.get("unit")
         )
