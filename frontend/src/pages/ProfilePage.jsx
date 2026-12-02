@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchMe, updateProfile, changePassword } from "../services/authService";
+import { fetchMe, updateProfile, changePassword, uploadAvatar } from "../services/authService";
 import { fetchProgress } from "../services/lessonService";
 import { useAuth } from "../hooks/useAuth";
+import UserAvatar from "../components/UserAvatar";
 
 const LEVEL_DESC = {
   A1: "Mới bắt đầu",
@@ -54,6 +55,10 @@ export default function ProfilePage() {
   const [changingPw, setChangingPw] = useState(false);
   const [pwError, setPwError] = useState("");
   const [pwOk, setPwOk] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarError, setAvatarError] = useState("");
 
   useEffect(() => {
     setProfile(user);
@@ -89,6 +94,12 @@ export default function ProfilePage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+    };
+  }, [avatarPreviewUrl]);
 
   const save = async (event) => {
     event.preventDefault();
@@ -178,21 +189,67 @@ export default function ProfilePage() {
     }
   };
 
+  const changeAvatar = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || uploadingAvatar) return;
+    setAvatarError("");
+    setAvatarMessage("");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setAvatarError("Chỉ hỗ trợ ảnh PNG, JPG hoặc WebP.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError("Ảnh đại diện không được lớn hơn 2 MB.");
+      return;
+    }
+    setAvatarPreviewUrl(URL.createObjectURL(file));
+    setUploadingAvatar(true);
+    try {
+      const updated = await uploadAvatar(file);
+      setProfile(updated);
+      setAvatarPreviewUrl("");
+      setAvatarMessage("Ảnh đại diện đã được cập nhật.");
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setAvatarPreviewUrl("");
+      setAvatarError(typeof detail === "string" ? detail : "Không thể tải ảnh đại diện. Vui lòng thử lại.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const displayName = profile?.username || user?.username || "Người dùng";
   const email = profile?.email || user?.email || "";
-  const initial = (displayName || email || "?").charAt(0).toUpperCase();
   const level = profile?.learning_level || user?.learning_level || progress?.level;
   const interests = Array.isArray(profile?.interests) ? profile.interests : user?.interests || [];
+  const avatarUser = avatarPreviewUrl ? { ...(profile || user), avatar_url: avatarPreviewUrl } : profile || user;
 
   return (
     <div className="profile-page">
       <div className="profile-top">
         <div className="profile-top-left">
-          <div className="profile-avatar-large">{initial}</div>
+          <div className="profile-avatar-wrap">
+            <UserAvatar user={avatarUser} className="profile-avatar-large" alt={`Ảnh đại diện của ${displayName}`} />
+            <label className="profile-avatar-upload">
+              <span aria-hidden="true">⌁</span>
+              {uploadingAvatar ? "Đang tải" : "Thay ảnh"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={changeAvatar}
+                disabled={uploadingAvatar}
+              />
+            </label>
+          </div>
           <div className="profile-top-info">
+            <span className="profile-eyebrow">Hồ sơ học viên</span>
             <h2>{displayName}</h2>
             <p className="profile-top-meta">{email}</p>
             <p className="profile-top-meta">Ngày tham gia: {formatDate(profile?.created_at)}</p>
+            <p className="profile-avatar-help">PNG, JPG hoặc WebP · Tối đa 2 MB · Nên dùng ảnh vuông</p>
+            {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
+            {avatarMessage && <p className="profile-avatar-success" role="status">{avatarMessage}</p>}
           </div>
         </div>
       </div>
@@ -202,10 +259,11 @@ export default function ProfilePage() {
           <span className="profile-stat-label">Level</span>
           <span className="profile-stat-value">{level ? `${level}` : "—"}</span>
         </div>
-        <div className="profile-stat-card">
-          <span className="profile-stat-label">XP</span>
+        <button className="profile-stat-card profile-progress-link" type="button" onClick={() => navigate("/progress")}>
+          <span className="profile-stat-label">Tiến độ</span>
           <span className="profile-stat-value">{progress?.xp ?? 0}</span>
-        </div>
+          <span className="profile-progress-hint">Xem chi tiết →</span>
+        </button>
         <div className="profile-stat-card">
           <span className="profile-stat-label">Streak</span>
           <span className="profile-stat-value">{progress?.streak ?? 0} 🔥</span>
@@ -415,6 +473,7 @@ export default function ProfilePage() {
               </div>
             </form>
           </div>
+
         </div>
       </div>
     </div>

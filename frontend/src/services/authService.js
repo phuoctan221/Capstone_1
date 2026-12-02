@@ -75,6 +75,20 @@ export async function updateProfile(payload) {
   return data;
 }
 
+export async function uploadAvatar(file) {
+  const body = new FormData();
+  body.append("avatar", file);
+  const { data } = await api.post("/auth/me/avatar", body);
+  const token = getToken();
+  if (token) {
+    setSession(token, data);
+  } else {
+    localStorage.setItem("user", JSON.stringify(data));
+    emitAuthChange();
+  }
+  return data;
+}
+
 export async function completeOnboarding(payload) {
   const { data } = await api.post("/auth/onboarding", payload);
   const token = getToken();
@@ -94,5 +108,20 @@ export async function changePassword(payload) {
   if (data?.access_token && token && currentUser) {
     setSession(data.access_token, currentUser);
   }
+  return data;
+}
+
+export async function requestPasswordReset(email) {
+  const { data } = await api.post("/auth/password-reset/request", { email });
+  return data;
+}
+
+export async function verifyPasswordReset(email, otp) {
+  const { data } = await api.post("/auth/password-reset/verify", { email, otp });
+  return data;
+}
+
+export async function confirmPasswordReset(email, otp, newPassword) {
+  const { data } = await api.post("/auth/password-reset/confirm", { email, otp, new_password: newPassword });
   return data;
 }

@@ -12,7 +12,7 @@ LEGACY_LESSON_PROGRESS_INDEX = "user_id_1_topic_1"
 
 def is_auth_error(exc: Exception) -> bool:
     """Auth failures should not be retried as if they were network errors."""
-    
+
     if isinstance(exc, OperationFailure):
         text = str(exc).lower()
         return exc.code in (18, 13) or "auth" in text or "not authorized" in text
@@ -27,7 +27,7 @@ async def _drop_index_if_exists(collection, name: str) -> None:
         return
     if name in info:
         try:
-            
+
             await collection.drop_index(name)
         except OperationFailure:
             # Already dropped by a concurrent process.
@@ -37,6 +37,9 @@ async def _drop_index_if_exists(collection, name: str) -> None:
 async def ensure_indexes() -> None:
     if db is None:
         raise RuntimeError("Database is not initialized")
+
+    await db.ai_rate_limits.create_index("expires_at", expireAfterSeconds=3600)
+    await db.story_games.create_index([("user_id", 1), ("created_at", -1)])
 
     # --- users ---------------------------------------------------------
     await db.users.create_index([("email", 1)], unique=True, sparse=True)
@@ -124,6 +127,29 @@ async def ensure_indexes() -> None:
     await db.quiz_questions.create_index([("question_id", 1)], unique=True)
     await db.quiz_questions.create_index(
         [("expires_at", 1)], expireAfterSeconds=0
+    )
+
+    # --- level assessments ---------------------------------------------
+    await db.level_assessment_attempts.create_index(
+        [("attempt_id", 1)], unique=True,
+        partialFilterExpression={"attempt_id": {"$type": "string"}},
+    )
+    await db.level_assessment_attempts.create_index(
+        [("user_id", 1), ("domain", 1), ("level", 1), ("created_at", -1)]
+    )
+    await db.level_assessment_attempts.create_index(
+        [("expires_at", 1)], expireAfterSeconds=0
+    )
+    await db.level_assessment_results.create_index(
+        [("user_id", 1), ("domain", 1), ("level", 1)], unique=True
+    )
+
+    # --- password-reset OTPs -------------------------------------------
+    await db.password_reset_otps.create_index(
+        [("expires_at", 1)], expireAfterSeconds=0
+    )
+    await db.password_reset_otps.create_index(
+        [("email", 1), ("created_at", -1)]
     )
 
     # --- preserved legacy collection ----------------------------------

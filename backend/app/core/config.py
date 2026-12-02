@@ -1,10 +1,16 @@
+import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# Thư mục lưu file upload. Mặc định giữ nguyên như cũ (backend/uploads);
+# khi deploy có thể đặt biến môi trường UPLOAD_DIR (vd: /data/uploads trên persistent volume).
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads").resolve()
 
 
 class Settings(BaseSettings):
@@ -29,6 +35,8 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_RPM: int = 10
+    MISTRAL_API_KEY: str = ""
+    MISTRAL_MODEL: str = "mistral-small-latest"
 
     CF_ACCOUNT_ID: str = ""
     CF_API_TOKEN: str = ""
@@ -36,6 +44,14 @@ class Settings(BaseSettings):
     CF_RPM: int = 30
 
     DICTIONARY_RPM: int = 30
+
+    SPEECHACE_API_KEY: str = ""
+    SPEECHACE_URL: str = "https://api.speechace.co/api/scoring/text/v9/json"
+    SPEECHACE_DIALECT: str = "en-us"
+    PRONUNCIATION_PROVIDER: Literal["speechace", "chivox"] = "speechace"
+    CHIVOX_API_KEY: str = ""
+    FFMPEG_PATH: str = "ffmpeg"
+    AVATAR_MAX_BYTES: int = 2 * 1024 * 1024
 
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
@@ -51,6 +67,22 @@ class Settings(BaseSettings):
 
     SESSION_MAX_QUESTIONS: int = 20
     MIN_LESSON_WORDS: int = 4
+
+    ASSESSMENT_QUESTION_COUNT: int = 20
+    ASSESSMENT_PASS_PERCENT: int = 85
+    ASSESSMENT_EXPIRE_MINUTES: int = 20
+    ASSESSMENT_RETRY_COOLDOWN_MINUTES: int = 15
+
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_APP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_FROM_NAME: str = "SmartVOCAB AI"
+    PASSWORD_RESET_OTP_TTL_MINUTES: int = 10
+    PASSWORD_RESET_OTP_MAX_ATTEMPTS: int = 5
+    PASSWORD_RESET_SEND_COOLDOWN_SECONDS: int = 60
+    PASSWORD_RESET_MAX_SENDS_PER_HOUR: int = 5
 
     @model_validator(mode="after")
     def _require_mongo_uri(self) -> "Settings":

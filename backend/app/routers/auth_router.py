@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.models.user import (
     UserCreate,
@@ -10,8 +10,11 @@ from app.models.user import (
     OnboardingRequest,
     UserProfileUpdate,
     ChangePasswordRequest,
+    PasswordResetRequest,
+    PasswordResetVerify,
+    PasswordResetConfirm,
 )
-from app.services import auth_service
+from app.services import auth_service, avatar_service, lesson_service, password_reset_service
 from app.db.mongodb import get_database
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -26,6 +29,8 @@ VALID_INTERESTS = {
     "general",
 }
 
+LEVEL_ORDER = {"A1": 0, "A2": 1, "B1": 2, "B2": 3, "C1": 4, "C2": 5}
+
 
 def _user_out(user: dict) -> dict:
     return {
@@ -35,6 +40,7 @@ def _user_out(user: dict) -> dict:
         "role": auth_service.normalize_role(user.get("role")),
         "created_at": user.get("created_at") or datetime.now(timezone.utc),
         "learning_level": user.get("learning_level"),
+        "placement_levels": user.get("placement_levels") or {},
         "interests": user.get("interests") or [],
         "onboarded": bool(user.get("onboarded")),
         "daily_goal": user.get("daily_goal") or 10,
@@ -44,6 +50,7 @@ def _user_out(user: dict) -> dict:
         "streak": int(user.get("streak", 0) or 0),
         "profile_completed_at": user.get("profile_completed_at"),
         "updated_at": user.get("updated_at"),
+        "avatar_url": user.get("avatar_url"),
     }
 
 
@@ -65,6 +72,7 @@ async def register(data: UserCreate):
         "password_hash": auth_service.hash_password(data.password),
         "role": "user",
         "created_at": now,
+        "last_active_at": now,
         "learning_level": None,
         "interests": [],
         "onboarded": False,
@@ -99,6 +107,12 @@ async def login(data: UserLogin):
             detail="Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
         )
 
+    now = datetime.now(timezone.utc)
+    await db.users.update_one(
+        {"_id": user["_id"]}, {"$set": {"last_active_at": now}}
+    )
+    user["last_active_at"] = now
+
     token = auth_service.create_access_token(
         str(user["_id"]), auth_service.token_version_of(user)
     )
@@ -125,6 +139,19 @@ async def update_me(
             )
         updates["username"] = username
     if data.learning_level is not None:
+        current_level = user.get("learning_level") or ""
+        new_level = data.learning_level
+        # Block direct level-up: user must pass an assessment to go higher
+        if (
+            current_level
+            and new_level in LEVEL_ORDER
+            and current_level in LEVEL_ORDER
+            and LEVEL_ORDER[new_level] > LEVEL_ORDER[current_level]
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bạn cần hoàn thành bài kiểm tra đánh giá để nâng trình độ.",
+            )
         updates["learning_level"] = data.learning_level
     if data.interests is not None:
         interests = []
@@ -146,6 +173,11 @@ async def update_me(
                 detail="Vui long chon it nhat mot linh vuc quan tam",
             )
         updates["interests"] = interests
+    if data.learning_level is not None:
+        placement_interests = updates.get("interests", user.get("interests") or [])
+        updates["placement_levels"] = lesson_service.placement_levels_for_interests(
+            placement_interests, data.learning_level
+        )
     if data.daily_goal is not None:
         updates["daily_goal"] = int(data.daily_goal)
     if data.daily_new_limit is not None:
@@ -162,6 +194,22 @@ async def update_me(
     return _user_out(updated)
 
 
+@router.post("/me/avatar", response_model=UserOut)
+async def upload_avatar(
+    avatar: UploadFile = File(...),
+    user: dict = Depends(auth_service.get_current_user),
+):
+    avatar_url = await avatar_service.save_avatar(avatar)
+    old_avatar_url = user.get("avatar_url")
+    await get_database().users.update_one(
+        {"_id": user["id"]},
+        {"$set": {"avatar_url": avatar_url, "updated_at": datetime.now(timezone.utc)}},
+    )
+    avatar_service.delete_avatar(old_avatar_url)
+    updated = await get_database().users.find_one({"_id": user["id"]})
+    return _user_out(updated)
+
+
 @router.post("/onboarding", response_model=UserOut)
 async def complete_onboarding(
     data: OnboardingRequest, user: dict = Depends(auth_service.get_current_user)
@@ -172,6 +220,9 @@ async def complete_onboarding(
     updates = {
         "learning_level": data.learning_level,
         "interests": interests,
+        "placement_levels": lesson_service.placement_levels_for_interests(
+            interests, data.learning_level
+        ),
         "onboarded": True,
         "profile_completed_at": now,
         "updated_at": now,
@@ -211,3 +262,28 @@ async def change_password(
         "access_token": token,
         "token_type": "bearer",
     }
+
+
+@router.post("/password-reset/request")
+async def request_password_reset(data: PasswordResetRequest):
+    # Keep this neutral to avoid account enumeration. SMTP failures are logged by
+    # deployment monitoring rather than exposed as an account-existence signal.
+    try:
+        await password_reset_service.request_reset(data.email)
+    except Exception:
+        pass
+    return {"message": "If that email is registered, a verification code has been sent."}
+
+
+@router.post("/password-reset/verify")
+async def verify_password_reset(data: PasswordResetVerify):
+    if not await password_reset_service.verify_reset(data.email, data.otp):
+        raise HTTPException(status_code=400, detail="Invalid, expired, or locked verification code")
+    return {"verified": True}
+
+
+@router.post("/password-reset/confirm")
+async def confirm_password_reset(data: PasswordResetConfirm):
+    if not await password_reset_service.confirm_reset(data.email, data.otp, data.new_password):
+        raise HTTPException(status_code=400, detail="Invalid, expired, or locked verification code")
+    return {"message": "Password reset successfully. Please sign in again."}
