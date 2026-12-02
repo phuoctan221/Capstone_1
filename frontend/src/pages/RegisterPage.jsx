@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/authService";
+import { formatApiError } from "../constants/domains";
 import "./LoginPage.css";
 
 export default function RegisterPage() {
@@ -27,8 +28,7 @@ export default function RegisterPage() {
       await register(form.username.trim(), form.email.trim(), form.password);
       navigate("/onboarding/level");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : "Không thể đăng ký. Vui lòng thử lại.");
+      setError(formatApiError(err, "Không thể đăng ký. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

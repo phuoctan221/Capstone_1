@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import api from "../services/api";
+import { formatApiError } from "../constants/domains";
 
 export default function CustomSpeakingWords({ words, onChange, disabled }) {
   const [input, setInput] = useState("");
@@ -30,7 +31,7 @@ export default function CustomSpeakingWords({ words, onChange, disabled }) {
       const { data } = await api.post("/speaking/check-word", { word }, { signal: request.current.signal, timeout: 30000 });
       if (sequence.current === current) setResult(data);
     } catch (e) {
-      if (sequence.current === current) setError(typeof e.response?.data?.detail === "string" ? e.response.data.detail : "Chưa kiểm tra được từ. Bạn hãy thử lại nhé.");
+      if (sequence.current === current) setError(formatApiError(e, "Chưa kiểm tra được từ. Bạn hãy thử lại nhé."));
     } finally { if (sequence.current === current) setChecking(false); }
   }
   function add(word) {

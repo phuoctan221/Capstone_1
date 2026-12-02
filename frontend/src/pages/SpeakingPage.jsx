@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import { formatApiError } from "../constants/domains";
 import PronunciationPreview from "../components/PronunciationPreview";
 import SpeakingFeedback from "../components/SpeakingFeedback";
 import CustomSpeakingWords from "../components/CustomSpeakingWords";
 import "./SpeakingPage.css";
 
 function errorText(error) {
-  const detail = error.response?.data?.detail;
-  return typeof detail === "string" ? detail : "Không thực hiện được. Kiểm tra dữ liệu hoặc kết nối và thử lại.";
+  return formatApiError(error, "Không thực hiện được. Kiểm tra dữ liệu hoặc kết nối và thử lại.");
 }
 
 const searchText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();

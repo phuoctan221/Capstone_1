@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { updateProfile } from "../services/authService";
+import { formatApiError } from "../constants/domains";
 import { useAuth } from "../hooks/useAuth";
 import { useAssessmentRules } from "../hooks/useAssessmentRules";
 import LevelUpTestDialog from "../components/LevelUpTestDialog";
@@ -137,8 +138,7 @@ export default function OnboardingSettingsPage() {
       });
       setOk("Đã lưu cài đặt học tập.");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : "Không thể lưu. Vui lòng thử lại.");
+      setError(formatApiError(err, "Không thể lưu. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

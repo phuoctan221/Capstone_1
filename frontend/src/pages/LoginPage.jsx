@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../services/authService";
-import { isAdmin } from "../constants/domains";
+import { formatApiError, isAdmin } from "../constants/domains";
 import "./LoginPage.css";
 
 export default function LoginPage() {
@@ -40,12 +40,7 @@ export default function LoginPage() {
         navigate("/dashboard");
       }
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string"
-          ? detail
-          : "Không thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.",
-      );
+      setError(formatApiError(err, "Không thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại."));
     } finally {
       setLoading(false);
     }

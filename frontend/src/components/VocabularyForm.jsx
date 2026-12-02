@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { generateWithAI, createVocabulary } from "../services/vocabularyService";
+import { formatApiError } from "../constants/domains";
 
 const EMPTY = {
   word: "",
@@ -39,7 +40,7 @@ export default function VocabularyForm({ onCreated }) {
         level: data.level || "A1",
       });
     } catch (err) {
-      setError(err.response?.data?.detail || "Sinh từ vựng AI thất bại");
+      setError(formatApiError(err, "Sinh từ vựng AI thất bại"));
     } finally {
       setLoading(false);
     }
@@ -54,7 +55,7 @@ export default function VocabularyForm({ onCreated }) {
       setForm(EMPTY);
       onCreated?.(created);
     } catch (err) {
-      setError(err.response?.data?.detail || "Lưu thất bại");
+      setError(formatApiError(err, "Lưu thất bại"));
     } finally {
       setLoading(false);
     }
