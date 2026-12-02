@@ -246,7 +246,7 @@ export default function FlashcardPage() {
     <div className="sv-review-layout"><div className="sv-review-main">
       {error && <PageError message={error} onRetry={() => setRefresh((value) => value+1)}/>}
       {!error && !current && <EmptyState title="Bạn đã ôn xong hôm nay!" description="Chưa có thẻ nào đến hạn. Hãy học từ mới hoặc quay lại sau."><Link className="sv-btn sv-btn-primary" to="/learn">Khám phá bài học →</Link></EmptyState>}
-      {!error && current && !current.word && <EmptyState title="Không tải được từ vựng của thẻ" description="Dữ liệu thẻ này có thể đã bị xóa. Hãy kiểm tra trong database."><button className="sv-btn sv-btn-outline" onClick={load}>Tải lại</button></EmptyState>}
+      {!error && current && !current.word && <EmptyState title="Không tải được từ vựng của thẻ" description="Thẻ này không còn tồn tại. Bấm Tải lại để cập nhật danh sách."><button className="sv-btn sv-btn-outline" onClick={load}>Tải lại</button></EmptyState>}
       {!error && current?.word && <>
         <div className="sv-review-meta"><span>THẺ {index+1} / {cards.length}</span><span>FSRS · 4 mức đánh giá</span></div>
         <div className="sv-progress-track"><div style={{width:`${(index+1)/cards.length*100}%`}}/></div>
@@ -289,7 +289,7 @@ export default function FlashcardPage() {
           {checked && <><div className="sv-rating-grid">{RATINGS.map((rating) => <button type="button" className={`sv-rating sv-rating-${rating.tone}${match && rating.id === suggestedRating ? " is-suggested" : ""}`} disabled={busy} key={rating.id} onClick={() => handleReview(rating.id)}><b>{rating.meaning}</b><small>{rating.label}{match && rating.id === suggestedRating ? " · Gợi ý" : ""}</small></button>)}</div><div className="sv-kbd-hint">{match && suggestedRating ? <><kbd>Enter</kbd> xác nhận gợi ý · <kbd>1</kbd>–<kbd>4</kbd> chọn mức khác</> : <><kbd>1</kbd>–<kbd>4</kbd> đánh giá bằng bàn phím</>}</div></>}
         </>}
       </>}
-    </div><aside className="sv-review-sidebar"><SectionHeading title="Cách ôn hiệu quả"/><ol className="sv-guidelines"><li>Đánh giá 4 mức ngay trên mặt trước, không cần lật thẻ.</li><li>Recall/Cloze trả lời sai sẽ tự chuyển từ và tính là đã quên.</li><li>Chọn đúng mức độ ghi nhớ thực tế để FSRS tính lịch ôn.</li></ol><div className="sv-review-note">Lịch ôn được lưu bởi backend. Không chấm Mastery chỉ bằng hành động lật thẻ.</div></aside></div>
+    </div><aside className="sv-review-sidebar"><SectionHeading title="Cách ôn hiệu quả"/><ol className="sv-guidelines"><li>Đánh giá 4 mức ngay trên mặt trước, không cần lật thẻ.</li><li>Recall/Cloze trả lời sai sẽ tự chuyển từ và tính là đã quên.</li><li>Chọn đúng mức độ ghi nhớ thực tế để FSRS tính lịch ôn.</li></ol><div className="sv-review-note">Lịch ôn được lưu tự động. Đánh giá trung thực giúp lịch ôn chính xác hơn.</div></aside></div>
     {toast && <div className={`sv-review-toast sv-review-toast-${toast.tone}`} role="status"><b>{toast.word}</b><span>{toast.text}</span></div>}
   </div>;
 }
