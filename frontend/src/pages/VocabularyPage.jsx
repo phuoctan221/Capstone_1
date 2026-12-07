@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { fetchVocabularies } from "../services/vocabularyService";
 import { DOMAINS, domainOf, formatApiError } from "../constants/domains";
 import { EmptyState, PageError, PageLoading } from "../components/PageState";
@@ -6,10 +7,18 @@ import { EmptyState, PageError, PageLoading } from "../components/PageState";
 export default function VocabularyPage() {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
-  const [search, setSearch] = useState("");
+  // ?search=word (e.g. from an AI Coach "Tra từ" button) pre-fills the search box.
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get("search") || "";
+  const [search, setSearch] = useState(urlSearch);
   const [domain, setDomain] = useState("");
   const [level, setLevel] = useState("");
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setSearch(urlSearch);
+    setPage(1);
+  }, [urlSearch]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);

@@ -34,6 +34,15 @@ function loadHistory() {
   }
 }
 
+// The server builds and validates every link; this is a second guard so only in-app paths render.
+function safeActions(actions) {
+  return (Array.isArray(actions) ? actions : [])
+    .filter((action) => action?.label && typeof action.href === "string"
+      && action.href.startsWith("/") && !action.href.includes("//") && !/http/i.test(action.href))
+    .slice(0, 3)
+    .map(({ id, label, href }) => ({ id, label, href }));
+}
+
 export default function ChatWidget() {
   const user = useAuth();
   const { pathname } = useLocation();
@@ -74,9 +83,7 @@ export default function ChatWidget() {
       setMessages((current) => [...current, {
         role: "assistant",
         content: result.message,
-        suggestions: result.suggestions || [],
-        actionLabel: result.action_label,
-        actionHref: result.action_href,
+        actions: safeActions(result.actions),
         fallback: Boolean(result.fallback),
       }].slice(-MAX_HISTORY));
     } catch (err) {
@@ -110,7 +117,24 @@ export default function ChatWidget() {
                 <div className="sv-chat-starters">{starters.map(([label, intent]) => <button key={label} type="button" onClick={() => send(label, intent)} disabled={loading}>{label}</button>)}</div>
               </div>
             )}
-            {messages.map((item, index) => <article className={`sv-chat-message ${item.role}`} key={`${item.role}-${index}-${item.content.slice(0, 20)}`}><span>{item.content}</span>{item.role === "assistant" && item.fallback && <small className="sv-chat-fallback">Gợi ý tự động theo tiến độ của bạn</small>}{item.role === "assistant" && (item.actionHref || item.suggestions?.length > 0) && <div className="sv-chat-message-tools">{item.actionHref && <Link to={item.actionHref} className="sv-chat-action">{item.actionLabel || "Mở ngay"} →</Link>}{item.suggestions?.map((suggestion) => <button type="button" key={suggestion} onClick={() => send(suggestion)} disabled={loading}>{suggestion}</button>)}</div>}</article>)}
+            {messages.map((item, index) => {
+              const actions = item.role === "assistant" ? safeActions(item.actions) : [];
+              return (
+                <article className={`sv-chat-message ${item.role}`} key={`${item.role}-${index}-${item.content.slice(0, 20)}`}>
+                  <span>{item.content}</span>
+                  {item.role === "assistant" && item.fallback && <small className="sv-chat-fallback">Gợi ý tự động theo tiến độ của bạn</small>}
+                  {actions.length > 0 && (
+                    <nav className="sv-chat-actions" aria-label="Đi tới trang gợi ý">
+                      {actions.map((action) => (
+                        <Link key={action.href} to={action.href} className="sv-chat-action" aria-label={`${action.label} (mở trang)`} onClick={() => setOpen(false)}>
+                          {action.label} →
+                        </Link>
+                      ))}
+                    </nav>
+                  )}
+                </article>
+              );
+            })}
             {loading && <article className="sv-chat-message assistant sv-chat-typing"><span><i /> <i /> <i /></span><small>Đang phân tích tiến độ học...</small></article>}
             {error && <div className="sv-chat-error" role="alert">{error}</div>}
             <div ref={bottomRef} />
