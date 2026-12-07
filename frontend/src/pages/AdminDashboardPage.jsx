@@ -16,7 +16,7 @@ const METRICS = [
 const MODULES = [
   { to: "/admin/users", icon: "♙", tone: "blue", title: "Quản lý người dùng", text: "Tìm kiếm tài khoản, xem vai trò và cấp/thu quyền Admin an toàn." },
   { to: "/admin/vocabulary", icon: "Aa", tone: "violet", title: "Quản lý từ vựng", text: "Thêm, sửa, xoá từ vựng dùng chung theo lĩnh vực và cấp độ." },
-  { to: "/admin/domains", icon: "◈", tone: "amber", title: "Quản lý lĩnh vực", text: "Cập nhật tên, mô tả, thứ tự và trạng thái của 3 lĩnh vực MVP." },
+  { to: "/admin/domains", icon: "◈", tone: "amber", title: "Quản lý lĩnh vực", text: "Cập nhật tên, mô tả, thứ tự và trạng thái của 3 lĩnh vực học." },
   { to: "/admin/lessons", icon: "▤", tone: "green", title: "Quản lý bài học", text: "Xem bài học theo lĩnh vực/cấp độ, từ vựng và ngân hàng câu hỏi." },
   { to: "/admin/exercises", icon: "✎", tone: "blue", title: "Quản lý câu hỏi", text: "Kiểm tra, chỉnh sửa đáp án Meaning, Spelling, Context và tái tạo." },
 ];

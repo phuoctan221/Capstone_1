@@ -82,7 +82,7 @@ export default function SpeakingPage() {
     window.speechSynthesis?.cancel();
     setError("");
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      setError("Trình duyệt chưa hỗ trợ thu âm. Hãy mở bằng Chrome/Edge/Safari qua HTTPS hoặc localhost."); return;
+      setError("Trình duyệt chưa hỗ trợ thu âm. Hãy dùng Chrome, Edge hoặc Safari bản mới."); return;
     }
     const currentOperation = ++operation.current;
     setStatus("requesting");
