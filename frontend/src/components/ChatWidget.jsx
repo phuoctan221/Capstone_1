@@ -77,6 +77,7 @@ export default function ChatWidget() {
         suggestions: result.suggestions || [],
         actionLabel: result.action_label,
         actionHref: result.action_href,
+        fallback: Boolean(result.fallback),
       }].slice(-MAX_HISTORY));
     } catch (err) {
       setError(formatApiError(err, "Trợ lý AI tạm thời chưa phản hồi được. Vui lòng thử lại."));
@@ -109,7 +110,7 @@ export default function ChatWidget() {
                 <div className="sv-chat-starters">{starters.map(([label, intent]) => <button key={label} type="button" onClick={() => send(label, intent)} disabled={loading}>{label}</button>)}</div>
               </div>
             )}
-            {messages.map((item, index) => <article className={`sv-chat-message ${item.role}`} key={`${item.role}-${index}-${item.content.slice(0, 20)}`}><span>{item.content}</span>{item.role === "assistant" && (item.actionHref || item.suggestions?.length > 0) && <div className="sv-chat-message-tools">{item.actionHref && <Link to={item.actionHref} className="sv-chat-action">{item.actionLabel || "Mở ngay"} →</Link>}{item.suggestions?.map((suggestion) => <button type="button" key={suggestion} onClick={() => send(suggestion)} disabled={loading}>{suggestion}</button>)}</div>}</article>)}
+            {messages.map((item, index) => <article className={`sv-chat-message ${item.role}`} key={`${item.role}-${index}-${item.content.slice(0, 20)}`}><span>{item.content}</span>{item.role === "assistant" && item.fallback && <small className="sv-chat-fallback">Gợi ý tự động theo tiến độ của bạn</small>}{item.role === "assistant" && (item.actionHref || item.suggestions?.length > 0) && <div className="sv-chat-message-tools">{item.actionHref && <Link to={item.actionHref} className="sv-chat-action">{item.actionLabel || "Mở ngay"} →</Link>}{item.suggestions?.map((suggestion) => <button type="button" key={suggestion} onClick={() => send(suggestion)} disabled={loading}>{suggestion}</button>)}</div>}</article>)}
             {loading && <article className="sv-chat-message assistant sv-chat-typing"><span><i /> <i /> <i /></span><small>Đang phân tích tiến độ học...</small></article>}
             {error && <div className="sv-chat-error" role="alert">{error}</div>}
             <div ref={bottomRef} />

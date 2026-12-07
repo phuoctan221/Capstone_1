@@ -37,3 +37,5 @@ class ChatMessageResponse(BaseModel):
     suggestions: list[str] = Field(default_factory=list)
     action_label: str | None = Field(None, max_length=80)
     action_href: str | None = Field(None, max_length=200)
+    # True when the AI provider failed and the answer was built from the learner's data.
+    fallback: bool = False

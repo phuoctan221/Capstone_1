@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 
 from app.db.mongodb import get_database
 from app.services import ai_service, daily_service, lesson_service, progress_service
+
+logger = logging.getLogger("uvicorn.error")
 
 MAX_RESPONSE_CHARS = 4000
 MAX_SUGGESTIONS = 3
@@ -172,9 +175,39 @@ async def answer_message(*, message: str, history: list[dict], user: dict, page:
         _find_vocabulary(message, selected_text) if intent == "word_explanation" else asyncio.sleep(0, result=None),
     )
     prompt = build_prompt(message=message, history=history, page=page, intent=intent, snapshot=snapshot, vocabulary=vocabulary)
-    response = await ai_service._call_ai(prompt, label=f"learning-chat:{intent}:{page}", expect_json=True)
-    text, ai_suggestions = _parse_ai_response(response)
-    if not text:
-        raise ai_service.AIServiceError("AI returned an empty chat response")
+    fallback = False
+    try:
+        response = await ai_service._call_ai(prompt, label=f"learning-chat:{intent}:{page}", expect_json=True)
+        text, ai_suggestions = _parse_ai_response(response)
+        if not text:
+            raise ai_service.AIServiceError("AI returned an empty chat response")
+    except Exception as exc:  # any provider failure (incl. quota) falls back to database-grounded advice
+        logger.warning(
+            "AI Coach fallback for user=%s: %s: %s",
+            user.get("id"), type(exc).__name__, ai_service.redact_secrets(exc)[:200],
+        )
+        text, ai_suggestions, fallback = fallback_message(snapshot), [], True
     action_label, action_href = _action_for(intent, snapshot)
-    return {"message": text, "suggestions": ai_suggestions or suggestions_for(page, intent), "action_label": action_label, "action_href": action_href}
+    if fallback and not action_href:
+        action_label, action_href = ("Mở flashcards", "/flashcards") if snapshot.get("due_count", 0) > 0 else ("Mở lộ trình học", "/learn")
+    return {
+        "message": text,
+        "suggestions": ai_suggestions or suggestions_for(page, intent),
+        "action_label": action_label,
+        "action_href": action_href,
+        "fallback": fallback,
+    }
+
+
+def fallback_message(snapshot: dict) -> str:
+    """Advice built only from the learner's real data, used when the AI provider fails."""
+    facts = []
+    due = int(snapshot.get("due_count", 0) or 0)
+    if due > 0:
+        facts.append(f"bạn có {due} từ đến hạn ôn")
+    next_lesson = snapshot.get("next_lesson")
+    if next_lesson and next_lesson.get("title"):
+        facts.append(f"bài tiếp theo là {next_lesson['title']}")
+    if not facts:
+        facts.append("hãy mở lộ trình học để chọn bài phù hợp")
+    return "Trợ lý AI đang bận, đây là gợi ý theo tiến độ của bạn: " + " và ".join(facts) + "."

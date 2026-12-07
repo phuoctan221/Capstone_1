@@ -27,16 +27,20 @@ async def create_chat_message(
             intent=data.context.intent,
             selected_text=data.context.selected_text,
         )
+    # chat_service already falls back to database-grounded advice when the AI fails;
+    # these branches only remain as a safety net.
     except ai_service.AIQuotaError as exc:
+        logger.warning("Learning chat quota for user=%s: %s", user["id"], ai_service.redact_secrets(exc)[:200])
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Trợ lý AI đã chạm giới hạn tạm thời. Vui lòng thử lại sau.",
         ) from exc
     except ai_service.AIServiceError as exc:
         logger.warning(
-            "Learning chat failed for user=%s (error_type=%s)",
+            "Learning chat failed for user=%s: %s: %s",
             user["id"],
             type(exc).__name__,
+            ai_service.redact_secrets(exc)[:200],
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

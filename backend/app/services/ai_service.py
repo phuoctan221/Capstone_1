@@ -51,6 +51,16 @@ class AIQuotaError(AIServiceError):
     """Hết hạn mức AI."""
 
 
+def redact_secrets(text: object) -> str:
+    """Remove configured AI keys/tokens from text that may reach logs or error messages."""
+    value = str(text or "")
+    for secret in (settings.GEMINI_API_KEY, settings.CF_API_TOKEN):
+        secret = (secret or "").strip()
+        if len(secret) >= 8:
+            value = value.replace(secret, "***")
+    return re.sub(r"([?&]key=)[^&\s]+", r"\1***", value)
+
+
 def _is_quota_exhausted(body: str) -> bool:
     lowered = body.lower()
     return "exceeded your current quota" in lowered or "quota exceeded" in lowered
@@ -69,15 +79,29 @@ def _extract_json(text: str) -> dict:
         ) from exc
 
 
+BLOCKED_FINISH_REASONS = {"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"}
+
+
 def _extract_text(data: dict) -> str:
+    """Join the answer parts of the first candidate, skipping model "thought" parts."""
     candidates = data.get("candidates") or []
     if not candidates:
-        block = data.get("promptFeedback", {}).get("blockReason", "khong ro")
+        block = (data.get("promptFeedback") or {}).get("blockReason", "khong ro")
         raise AIServiceError(f"Gemini không trả về candidate (blockReason={block})")
-    parts = (candidates[0].get("content") or {}).get("parts") or []
-    if not parts:
-        raise AIServiceError("Gemini trả về candidate rỗng")
-    return parts[0].get("text", "")
+    candidate = candidates[0] or {}
+    reason = str(candidate.get("finishReason") or "").upper()
+    if reason in BLOCKED_FINISH_REASONS:
+        raise AIServiceError(f"Gemini chặn câu trả lời (finishReason={reason})")
+    if reason == "MAX_TOKENS":
+        raise AIServiceError("Gemini dừng vì vượt giới hạn token (finishReason=MAX_TOKENS)")
+    parts = (candidate.get("content") or {}).get("parts") or []
+    text = "".join(
+        part.get("text", "") for part in parts
+        if isinstance(part, dict) and not part.get("thought")
+    ).strip()
+    if not text:
+        raise AIServiceError(f"Gemini trả về candidate rỗng (finishReason={reason or 'khong ro'})")
+    return text
 
 
 async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str:
@@ -102,8 +126,9 @@ async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
+                # The key travels in a header so it never appears in URLs, httpx errors or logs.
                 response = await client.post(
-                    url, params={"key": settings.GEMINI_API_KEY}, json=payload
+                    url, headers={"x-goog-api-key": settings.GEMINI_API_KEY}, json=payload
                 )
 
                 if response.status_code in RETRYABLE_STATUS:
@@ -112,11 +137,11 @@ async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str
                             "Đã hết hạn mức Gemini. Hãy kiểm tra API Key."
                         )
                     raise AIServiceError(
-                        f"Gemini HTTP {response.status_code}: {response.text[:200]}"
+                        f"Gemini HTTP {response.status_code}: {redact_secrets(response.text[:200])}"
                     )
                 if response.status_code != 200:
                     raise AIServiceError(
-                        f"Gemini HTTP {response.status_code}: {response.text[:300]}"
+                        f"Gemini HTTP {response.status_code}: {redact_secrets(response.text[:300])}"
                     )
 
                 data = response.json()
@@ -146,7 +171,7 @@ async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str
                 await asyncio.sleep(2 * attempt)
 
     raise AIServiceError(
-        f"Không gọi được Gemini sau {MAX_ATTEMPTS} lần: {last_error}"
+        f"Không gọi được Gemini sau {MAX_ATTEMPTS} lần: {redact_secrets(last_error)}"
     )
 
 
@@ -176,7 +201,7 @@ async def _call_cloudflare(prompt: str, label: str, expect_json: bool = True) ->
         response = await client.post(url, headers=headers, json=payload)
         if response.status_code != 200:
             raise AIServiceError(
-                f"Cloudflare AI HTTP {response.status_code}: {response.text[:200]}"
+                f"Cloudflare AI HTTP {response.status_code}: {redact_secrets(response.text[:200])}"
             )
         data = response.json()
         result = data.get("result", {})
@@ -193,7 +218,10 @@ async def _call_ai(prompt: str, label: str, expect_json: bool = True) -> str:
         try:
             return await _call_gemini(prompt, label, expect_json=expect_json)
         except Exception as exc:
-            logger.warning("Gemini call thất bại (%s), thử Cloudflare nếu có: %s", label, exc)
+            logger.warning(
+                "Gemini call thất bại (%s), thử Cloudflare nếu có: %s: %s",
+                label, type(exc).__name__, redact_secrets(exc)[:200],
+            )
             if settings.CF_ACCOUNT_ID and settings.CF_API_TOKEN:
                 return await _call_cloudflare(prompt, label, expect_json=expect_json)
             raise

@@ -1,8 +1,14 @@
-from unittest.mock import AsyncMock, patch
+import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
 
+from tests.support import ApiTestCase  # noqa: I001 - must load first: it selects the test database
+
+import httpx
+
+from app.core.config import settings
 from app.routers import chat_router
 from app.services import ai_service
-from tests.support import ApiTestCase
 
 
 class ChatTests(ApiTestCase):
@@ -69,7 +75,7 @@ class ChatTests(ApiTestCase):
         self.assertIn("learning_snapshot", prompt)
         self.assertIn("daily_goal", prompt)
 
-    async def test_chat_maps_ai_quota_to_429(self):
+    async def test_chat_quota_falls_back_instead_of_429(self):
         headers = await self.auth_headers()
         with patch.object(chat_router, "limit", AsyncMock()), patch(
             "app.services.chat_service.ai_service._call_ai",
@@ -78,9 +84,10 @@ class ChatTests(ApiTestCase):
             response = await self.client.post(
                 "/chat/messages", json={"message": "Giúp mình học"}, headers=headers
             )
-        self.assertEqual(response.status_code, 429, response.text)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["fallback"])
 
-    async def test_chat_hides_provider_failure_behind_safe_503(self):
+    async def test_chat_provider_failure_falls_back_without_leaking(self):
         headers = await self.auth_headers()
         with patch.object(chat_router, "limit", AsyncMock()), patch(
             "app.services.chat_service.ai_service._call_ai",
@@ -89,5 +96,105 @@ class ChatTests(ApiTestCase):
             response = await self.client.post(
                 "/chat/messages", json={"message": "Giúp mình học"}, headers=headers
             )
-        self.assertEqual(response.status_code, 503, response.text)
-        self.assertNotIn("token", response.json()["detail"].lower())
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["fallback"])
+        self.assertIn("Trợ lý AI đang bận", body["message"])
+        self.assertNotIn("token", body["message"].lower())
+
+
+def _fake_httpx(post: AsyncMock) -> SimpleNamespace:
+    """Stand-in for the httpx module inside ai_service only (the test client keeps the real one)."""
+    client = MagicMock()
+    client.post = post
+    client.__aenter__ = AsyncMock(return_value=client)
+    client.__aexit__ = AsyncMock(return_value=False)
+    return SimpleNamespace(
+        AsyncClient=MagicMock(return_value=client),
+        TimeoutException=httpx.TimeoutException,
+        TransportError=httpx.TransportError,
+    )
+
+
+def _gemini(status: int, body: dict | str) -> httpx.Response:
+    if isinstance(body, dict):
+        return httpx.Response(status, json=body)
+    return httpx.Response(status, text=body)
+
+
+class GeminiFallbackTests(ApiTestCase):
+    """Real _call_ai/_call_gemini with the HTTP layer mocked."""
+
+    async def ask(self, headers: dict, gemini_response: httpx.Response):
+        post = AsyncMock(return_value=gemini_response)
+        with patch.object(chat_router, "limit", AsyncMock()), \
+                patch.multiple(settings, GEMINI_API_KEY="AIzaTEST-secret-key-123456", CF_ACCOUNT_ID="", CF_API_TOKEN=""), \
+                patch.object(ai_service, "httpx", _fake_httpx(post)), \
+                patch.object(ai_service, "MAX_ATTEMPTS", 1), \
+                self.assertLogs("uvicorn.error", level="WARNING") as logs:
+            response = await self.client.post(
+                "/chat/messages",
+                json={"message": "Hôm nay nên học gì?", "context": {"page": "dashboard", "intent": "study_plan"}},
+                headers=headers,
+            )
+        return response, post, "\n".join(logs.output)
+
+    async def test_provider_errors_fall_back_with_an_action(self):
+        cases = {
+            "400 invalid key": _gemini(400, {"error": {"message": "API key not valid. Please pass a valid API key."}}),
+            "404 model": _gemini(404, {"error": {"message": "models/gemini-x is not found"}}),
+            "429 quota": _gemini(429, {"error": {"message": "You exceeded your current quota"}}),
+            "200 empty": _gemini(200, {"candidates": []}),
+            "200 safety": _gemini(200, {"candidates": [{"finishReason": "SAFETY", "content": {"parts": []}}]}),
+        }
+        headers = await self.auth_headers()
+        for name, gemini_response in cases.items():
+            with self.subTest(name):
+                response, post, logs = await self.ask(headers, gemini_response)
+                self.assertEqual(response.status_code, 200, response.text)
+                body = response.json()
+                self.assertTrue(body["fallback"])
+                self.assertTrue(body["action_href"].startswith("/"))
+                self.assertIn("Trợ lý AI đang bận", body["message"])
+                self.assertIn("AI Coach fallback", logs)
+                self.assertNotIn("AIzaTEST-secret-key-123456", logs)
+                self.assertEqual(post.await_args.kwargs["headers"]["x-goog-api-key"], "AIzaTEST-secret-key-123456")
+                self.assertNotIn("params", post.await_args.kwargs)
+
+    async def test_valid_answer_is_not_a_fallback(self):
+        headers = await self.auth_headers()
+        answer = _gemini(200, {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": "thinking...", "thought": True},
+            {"text": '{"message":"Hãy ôn các từ đến hạn trước."}'},
+        ]}}]})
+        with patch.object(chat_router, "limit", AsyncMock()), \
+                patch.multiple(settings, GEMINI_API_KEY="AIzaTEST-secret-key-123456", CF_ACCOUNT_ID="", CF_API_TOKEN=""), \
+                patch.object(ai_service, "httpx", _fake_httpx(AsyncMock(return_value=answer))):
+            response = await self.client.post("/chat/messages", json={"message": "Hôm nay nên học gì?"}, headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertFalse(body["fallback"])
+        self.assertEqual(body["message"], "Hãy ôn các từ đến hạn trước.")
+
+
+class ExtractTextTests(unittest.TestCase):
+    def test_joins_answer_parts_and_skips_thoughts(self):
+        data = {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": "hidden", "thought": True}, {"text": "Hello "}, {"text": "world"},
+        ]}}]}
+        self.assertEqual(ai_service._extract_text(data), "Hello world")
+
+    def test_rejects_blocked_truncated_and_empty(self):
+        for data in (
+            {"candidates": []},
+            {"candidates": [{"finishReason": "SAFETY", "content": {"parts": [{"text": "x"}]}}]},
+            {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": '{"message": "cut'}]}}]},
+            {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "x", "thought": True}]}}]},
+        ):
+            with self.subTest(data=data), self.assertRaises(ai_service.AIServiceError):
+                ai_service._extract_text(data)
+
+    def test_redact_secrets(self):
+        with patch.multiple(settings, GEMINI_API_KEY="AIzaTEST-secret-key-123456", CF_API_TOKEN=""):
+            text = ai_service.redact_secrets("GET https://x/models?key=AIzaTEST-secret-key-123456 failed")
+        self.assertNotIn("AIzaTEST-secret-key-123456", text)
