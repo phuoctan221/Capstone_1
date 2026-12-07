@@ -3,6 +3,7 @@ import logging
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from app.core.config import settings
 from app.models.lesson import BatchMistakeAnalysisRequest, QuizResultOut, QuizSubmit
 from app.services import ai_service, lesson_service, quiz_service, progress_service
 from app.services.ai_rate_limit import limit
@@ -161,7 +162,7 @@ async def submit_quiz(
         )
 
     percent = round(correct / total * 100)
-    passed = percent >= 70
+    passed = percent >= settings.UNIT_QUIZ_PASS_PERCENT
     if passed:
         try:
             lesson = await lesson_service.get_lesson(

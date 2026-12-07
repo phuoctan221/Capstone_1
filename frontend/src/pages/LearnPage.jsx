@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { fetchLessons } from "../services/lessonService";
-import { myDomains, clampPercent, formatApiError } from "../constants/domains";
+import { domainOf, myDomains, clampPercent, formatApiError } from "../constants/domains";
 import { EmptyState, PageError, PageLoading, SectionHeading } from "../components/PageState";
 import { useAuth } from "../hooks/useAuth";
-import ConfirmDialog from "../components/ConfirmDialog";
+import LevelUpTestDialog from "../components/LevelUpTestDialog";
+
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const levelRank = (value) => LEVELS.indexOf(String(value || "").toUpperCase());
 
 export default function LearnPage() {
   const user = useAuth();
@@ -34,11 +37,34 @@ export default function LearnPage() {
     chosenIds.has(lesson.topic) && (domain === "all" || lesson.topic === domain)
   ), [lessons, domain, chosenIds]);
 
+  // ?levelUp=B2&domain=general (e.g. from an AI Coach button) opens the level-up dialog,
+  // but only for a chosen domain and a level above what is already open there.
+  const levelUpParam = String(params.get("levelUp") || "").toUpperCase();
+  const levelUpTarget = useMemo(() => {
+    if (levelRank(levelUpParam) < 0 || !chosenIds.has(requestedDomain)) return null;
+    const domainLessons = lessons.filter((lesson) => lesson.topic === requestedDomain);
+    if (!domainLessons.length) return null;
+    const current = Math.max(
+      levelRank(domainLessons[0].placement_level),
+      ...domainLessons.filter((lesson) => lesson.unlocked !== false).map((lesson) => levelRank(lesson.level)),
+    );
+    return levelRank(levelUpParam) > current ? { domain: requestedDomain, targetLevel: levelUpParam } : null;
+  }, [levelUpParam, requestedDomain, chosenIds, lessons]);
+  const dialogTarget = skipTarget || levelUpTarget;
+
   const changeDomain = (value) => setParams(value === "all" ? {} : { domain: value });
   const startSkipAssessment = () => {
-    if (!skipTarget) return;
-    navigate(`/assessments/${skipTarget.domain}/${skipTarget.targetLevel}?skip=1&placement=1`);
+    if (!dialogTarget) return;
+    navigate(`/assessments/${dialogTarget.domain}/${dialogTarget.targetLevel}?skip=1&placement=1`);
     setSkipTarget(null);
+  };
+  const cancelSkipAssessment = () => {
+    if (skipTarget) { setSkipTarget(null); return; }
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("levelUp");
+      return next;
+    }, { replace: true });
   };
 
   if (loading) return <PageLoading label="Đang tải lộ trình học..." />;
@@ -94,14 +120,12 @@ export default function LearnPage() {
       })}
       {!shown.length && <EmptyState title="Chưa có bài học" description="Nếu tài khoản mới, hãy chọn lĩnh vực quan tâm trong phần cài đặt học tập."><Link className="sv-btn sv-btn-outline" to="/settings/learning">Cài đặt học tập</Link></EmptyState>}
     </>}
-    <ConfirmDialog
-      open={Boolean(skipTarget)}
-      title="Bạn muốn chuyển đến học vượt không?"
-      message={skipTarget ? `Bạn sẽ làm bài kiểm tra cấp độ ${skipTarget.level}. Đạt từ 70% để mở khóa cấp độ ${skipTarget.targetLevel}.` : ""}
-      confirmText="Làm bài kiểm tra"
-      cancelText="Ở lại lộ trình"
+    <LevelUpTestDialog
+      open={Boolean(dialogTarget)}
+      targetLevel={dialogTarget?.targetLevel}
+      domains={dialogTarget ? [domainOf(dialogTarget.domain)?.label || dialogTarget.domain] : []}
       onConfirm={startSkipAssessment}
-      onCancel={() => setSkipTarget(null)}
+      onCancel={cancelSkipAssessment}
     />
   </div>;
 }

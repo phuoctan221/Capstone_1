@@ -322,7 +322,7 @@ def _resolve_action(action_id: str, *, message: str, snapshot: dict, vocabulary:
         info = request or level_request(message, snapshot) or level_request("vượt cấp", snapshot)
         buttons = [
             button(
-                f"/assessments/{target['domain']}/{target['level']}?skip=1&placement=1",
+                f"/learn?levelUp={target['level']}&domain={target['domain']}",
                 f"Làm bài kiểm tra lên {target['level']}"
                 + (f" ({DOMAINS[target['domain']]['name']})" if len(info["targets"]) > 1 else ""),
             )

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { updateProfile } from "../services/authService";
 import { useAuth } from "../hooks/useAuth";
+import { useAssessmentRules } from "../hooks/useAssessmentRules";
+import LevelUpTestDialog from "../components/LevelUpTestDialog";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const LEVEL_ORDER = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
@@ -23,6 +25,7 @@ const GOAL_PRESETS = [5, 10, 20, 30];
 export default function OnboardingSettingsPage() {
   const navigate = useNavigate();
   const user = useAuth();
+  const assessmentRules = useAssessmentRules();
   const currentLevel = user?.learning_level || "";
   const [level, setLevel] = useState(currentLevel);
   const [selected, setSelected] = useState(user?.interests || []);
@@ -63,13 +66,17 @@ export default function OnboardingSettingsPage() {
     }
   };
 
+  // The test places the learner in every domain listed in `domains=`.
+  const testInterests = selected.length > 0 ? selected : (user?.interests || ["general"]);
+  const testDomainLabels = testInterests.map((value) => INTERESTS.find((item) => item.value === value)?.label || value);
+
   const confirmLevelUpTest = () => {
     setShowLevelUpModal(false);
-    const interests = selected.length > 0 ? selected : (user?.interests || ["general"]);
+    const interests = testInterests;
     const testDomain = interests[0] || "general";
     const domainsParam = encodeURIComponent(interests.join(","));
     navigate(
-      `/assessments/${testDomain}/${pendingLevel.toLowerCase()}?placement=1&skip=1&domains=${domainsParam}&return=/settings/learning`
+      `/assessments/${testDomain}/${pendingLevel.toUpperCase()}?placement=1&skip=1&domains=${domainsParam}&return=/settings/learning`
     );
   };
 
@@ -161,7 +168,7 @@ export default function OnboardingSettingsPage() {
             Chọn trình độ phù hợp để SmartVOCAB đề xuất từ vựng đúng nhu cầu.
             {currentLevel && (
               <span className="level-current-hint">
-                {" "}Trình độ hiện tại: <strong>{currentLevel}</strong>. Muốn nâng cấp lên trình độ cao hơn cần hoàn thành bài kiểm tra đánh giá (đạt 85%).
+                {" "}Trình độ hiện tại: <strong>{currentLevel}</strong>. Muốn nâng cấp lên trình độ cao hơn cần hoàn thành bài kiểm tra đánh giá (đạt {assessmentRules.pass_percent}%).
               </span>
             )}
           </p>
@@ -320,48 +327,13 @@ export default function OnboardingSettingsPage() {
         </div>
       </div>
 
-      {/* Level-up Confirmation Modal */}
-      {showLevelUpModal && (
-        <div className="level-up-modal-overlay" onClick={cancelLevelUp}>
-          <div className="level-up-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="level-up-modal-icon">📝</div>
-            <h3>Bài kiểm tra thăng hạng</h3>
-            <p>
-              Để nâng trình độ lên <strong>{pendingLevel}</strong> ({LEVEL_DESC[pendingLevel]}),
-              bạn cần hoàn thành bài kiểm tra đánh giá gồm <strong>20 câu hỏi</strong>.
-            </p>
-            <div className="level-up-modal-details">
-              <div className="detail-row">
-                <span>Số câu hỏi:</span>
-                <strong>20 câu</strong>
-              </div>
-              <div className="detail-row">
-                <span>Điểm cần đạt:</span>
-                <strong>85% (17/20 câu đúng)</strong>
-              </div>
-              <div className="detail-row">
-                <span>Thời gian làm bài:</span>
-                <strong>20 phút</strong>
-              </div>
-              <div className="detail-row">
-                <span>Thời gian chờ thi lại:</span>
-                <strong>15 phút</strong>
-              </div>
-            </div>
-            <p className="level-up-modal-note">
-              Nếu không đạt, bạn có thể thi lại sau 15 phút. Bạn đã sẵn sàng chưa?
-            </p>
-            <div className="level-up-modal-actions">
-              <button className="sv-btn sv-btn-outline" onClick={cancelLevelUp}>
-                Hủy
-              </button>
-              <button className="sv-btn sv-btn-primary" onClick={confirmLevelUpTest}>
-                Bắt đầu làm bài thi
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <LevelUpTestDialog
+        open={showLevelUpModal && Boolean(pendingLevel)}
+        targetLevel={pendingLevel}
+        domains={testDomainLabels}
+        onConfirm={confirmLevelUpTest}
+        onCancel={cancelLevelUp}
+      />
     </div>
   );
 }

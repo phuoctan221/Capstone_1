@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 from bson import ObjectId
 
+from app.core.config import settings
 from app.db import mongodb
 from tests.support import ApiTestCase
 
@@ -145,3 +147,60 @@ class AssessmentTests(ApiTestCase):
         technology_a1 = next(item for item in domains["technology"]["levels"] if item["level"] == "A1")
         self.assertEqual(general_a1["status"], "passed")
         self.assertEqual(technology_a1["status"], "ready")
+
+
+class AssessmentRulesTests(ApiTestCase):
+    async def test_rules_come_from_settings(self):
+        headers = await self.auth_headers()
+        response = await self.client.get("/assessments/rules", headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {
+            "question_count": settings.ASSESSMENT_QUESTION_COUNT,
+            "pass_percent": settings.ASSESSMENT_PASS_PERCENT,
+            "time_limit_minutes": settings.ASSESSMENT_EXPIRE_MINUTES,
+            "retry_cooldown_minutes": settings.ASSESSMENT_RETRY_COOLDOWN_MINUTES,
+        })
+        with patch.object(settings, "ASSESSMENT_PASS_PERCENT", 80), patch.object(settings, "ASSESSMENT_QUESTION_COUNT", 15):
+            changed = (await self.client.get("/assessments/rules", headers=headers)).json()
+        self.assertEqual((changed["pass_percent"], changed["question_count"]), (80, 15))
+
+    async def test_rules_need_login(self):
+        response = await self.client.get("/assessments/rules")
+        self.assertEqual(response.status_code, 401, response.text)
+
+    async def test_unit_quiz_and_level_test_keep_their_own_pass_marks(self):
+        self.assertEqual(settings.ASSESSMENT_PASS_PERCENT, 85)
+        self.assertEqual(settings.UNIT_QUIZ_PASS_PERCENT, 70)
+
+    async def _attempt(self, headers):
+        response = await self.client.post(
+            "/assessments", json={"domain": "general", "level": "A1", "skip_learning": True}, headers=headers,
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        return response.json()
+
+    async def _submit_wrong(self, headers, attempt):
+        answers = [{"exercise_item_id": q["exercise_item_id"], "answer": "definitely-wrong"} for q in attempt["questions"]]
+        response = await self.client.post(
+            f"/assessments/attempts/{attempt['attempt_id']}/submit", json={"answers": answers}, headers=headers,
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
+
+    async def test_pass_mark_follows_settings(self):
+        headers = await self.auth_headers()
+        with patch.object(settings, "ASSESSMENT_RETRY_COOLDOWN_MINUTES", 0):
+            attempt = await self._attempt(headers)
+            self.assertEqual(attempt["pass_percent"], settings.ASSESSMENT_PASS_PERCENT)
+            self.assertEqual(attempt["time_limit_minutes"], settings.ASSESSMENT_EXPIRE_MINUTES)
+            failed = await self._submit_wrong(headers, attempt)
+            self.assertEqual(failed["percent"], 0)
+            self.assertFalse(failed["passed"])
+            self.assertEqual(failed["pass_percent"], 85)
+
+            with patch.object(settings, "ASSESSMENT_PASS_PERCENT", 0):
+                attempt = await self._attempt(headers)
+                self.assertEqual(attempt["pass_percent"], 0)
+                passed = await self._submit_wrong(headers, attempt)
+            self.assertTrue(passed["passed"])
+            self.assertEqual(passed["pass_percent"], 0)

@@ -4,6 +4,8 @@ import { createAssessment, submitAssessment } from "../services/lessonService";
 import { fetchMe } from "../services/authService";
 import { formatApiError } from "../constants/domains";
 import { PageError, PageLoading } from "../components/PageState";
+import { useAssessmentRules } from "../hooks/useAssessmentRules";
+import { requiredCorrect as correctNeeded } from "../services/assessmentRules";
 
 const LEVEL_DESC = {
   A1: "Mới bắt đầu", A2: "Cơ bản", B1: "Trung cấp",
@@ -27,6 +29,9 @@ export default function AssessmentPage() {
   const [error, setError] = useState("");
   const [currentQ, setCurrentQ] = useState(0);
   const [timeLeft, setTimeLeft] = useState(null);
+  const rules = useAssessmentRules();
+  // The server sends the pass mark with the attempt and the result; rules are only a fallback.
+  const passPercent = result?.pass_percent ?? attempt?.pass_percent ?? rules.pass_percent;
 
   useEffect(() => {
     let active = true;
@@ -136,7 +141,7 @@ export default function AssessmentPage() {
     const wrongItems = (result.results || [])
       .map((r, i) => ({ ...r, index: i }))
       .filter((r) => !r.correct);
-    const requiredCorrect = Math.ceil((result.total || 0) * 0.85);
+    const requiredCorrect = correctNeeded(result.total, passPercent);
 
     return (
       <div className="sv-page">
@@ -149,7 +154,7 @@ export default function AssessmentPage() {
           <p>
             {result.passed
               ? `Bạn đã mở khóa trình độ ${result.opened_level || result.next_level || "tiếp theo"}. Lộ trình học tập đã được cập nhật.`
-              : `Bạn cần đạt tối thiểu 85% (${requiredCorrect}/${result.total} câu đúng) để thăng hạng. Hãy ôn luyện thêm và thử lại sau.`}
+              : `Bạn cần đạt tối thiểu ${passPercent}% (${requiredCorrect}/${result.total} câu đúng) để thăng hạng. Hãy ôn luyện thêm và thử lại sau.`}
           </p>
           <div className="sv-result-grid">
             <div>
@@ -227,7 +232,7 @@ export default function AssessmentPage() {
           </span>
           <h1>Đánh giá trình độ {level.toUpperCase()}</h1>
           <p>
-            Trả lời đúng tối thiểu 85% ({Math.ceil(totalQ * 0.85)}/{totalQ} câu) để thăng hạng lên {level.toUpperCase()}.
+            Trả lời đúng tối thiểu {passPercent}% ({correctNeeded(totalQ, passPercent)}/{totalQ} câu) để thăng hạng lên {level.toUpperCase()}.
           </p>
         </div>
         <div className="assessment-header-info">

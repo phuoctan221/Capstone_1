@@ -22,6 +22,12 @@ async def create_assessment(payload: AssessmentCreate, user: dict = Depends(get_
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+# Declared before "/{domain}/{level}" so "rules" is never read as a domain.
+@router.get("/rules")
+async def assessment_rules(user: dict = Depends(get_current_user)):
+    return assessment_service.rules()
+
+
 @router.get("/attempts/{attempt_id}")
 async def get_assessment(attempt_id: str, user: dict = Depends(get_current_user)):
     attempt = await assessment_service.get_attempt(user["id"], attempt_id)

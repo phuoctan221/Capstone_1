@@ -13,7 +13,6 @@ from app.services.mastery_service import SKILLS_SET
 
 SESSIONS = "learning_sessions"
 ATTEMPTS = "answer_attempts"
-PASS_PERCENT = 70
 
 
 def serialize_session(doc: dict) -> dict:
@@ -234,7 +233,7 @@ async def finish_session(user_id: str, session_id: str) -> dict:
     answered = int(session.get("answered_count", 0))
     correct = int(session.get("correct_count", 0))
     percent = round(correct / total * 100) if total else 0
-    passed = percent >= PASS_PERCENT
+    passed = percent >= settings.UNIT_QUIZ_PASS_PERCENT
     now = datetime.now(timezone.utc)
 
     lesson_completed = False
@@ -298,7 +297,7 @@ def _finish_payload(session: dict) -> dict:
         "answered": int(session.get("answered_count", 0)),
         "correct": correct,
         "percent": round(correct / total * 100) if total else 0,
-        "passed": (round(correct / total * 100) if total else 0) >= PASS_PERCENT,
+        "passed": (round(correct / total * 100) if total else 0) >= settings.UNIT_QUIZ_PASS_PERCENT,
         "xp_gained": 0,
         "lesson_completed": False,
         "finished_at": session.get("finished_at"),

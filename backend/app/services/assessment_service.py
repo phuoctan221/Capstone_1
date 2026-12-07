@@ -17,6 +17,16 @@ RESULTS = "level_assessment_results"
 ASSESSMENT_SKILLS = ("meaning", "spelling")
 
 
+def rules() -> dict:
+    """Level-up test rules shown to learners; every number comes from settings."""
+    return {
+        "question_count": settings.ASSESSMENT_QUESTION_COUNT,
+        "pass_percent": settings.ASSESSMENT_PASS_PERCENT,
+        "time_limit_minutes": settings.ASSESSMENT_EXPIRE_MINUTES,
+        "retry_cooldown_minutes": settings.ASSESSMENT_RETRY_COOLDOWN_MINUTES,
+    }
+
+
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -215,6 +225,8 @@ async def create_attempt(
         **_public_attempt(attempt),
         "questions": [_serialize_assessment_question(item) for item in selected],
         "question_count": len(selected),
+        "pass_percent": settings.ASSESSMENT_PASS_PERCENT,
+        "time_limit_minutes": settings.ASSESSMENT_EXPIRE_MINUTES,
     }
 
 
@@ -230,6 +242,8 @@ async def get_attempt(user_id: str, attempt_id: str) -> dict | None:
         **_public_attempt(attempt),
         "questions": [_serialize_assessment_question(item) for item in items],
         "question_count": len(items),
+        "pass_percent": settings.ASSESSMENT_PASS_PERCENT,
+        "time_limit_minutes": settings.ASSESSMENT_EXPIRE_MINUTES,
     }
 
 
@@ -271,7 +285,8 @@ async def submit_attempt(user_id: str, attempt_id: str, answers: list[dict]) -> 
         )
     total = len(items)
     percent = round(correct / total * 100) if total else 0
-    passed = percent >= settings.ASSESSMENT_PASS_PERCENT
+    pass_percent = settings.ASSESSMENT_PASS_PERCENT
+    passed = percent >= pass_percent
     placement_target = existing.get("placement_target")
     next_level = lesson_service.next_level(existing["domain"], existing["level"])
     opened_level = placement_target or next_level
@@ -283,6 +298,7 @@ async def submit_attempt(user_id: str, attempt_id: str, answers: list[dict]) -> 
         "correct": correct,
         "total": total,
         "percent": percent,
+        "pass_percent": pass_percent,
         "passed": passed,
         "next_level": next_level,
         "opened_level": opened_level,

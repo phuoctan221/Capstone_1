@@ -228,7 +228,7 @@ class ActionSelectionTests(unittest.TestCase):
     def test_level_up_for_b1_general_learner(self):
         actions = self.build("tôi muốn lên B2")
         self.assertEqual(_ids(actions), ["level_up_test"])
-        self.assertEqual(actions[0]["href"], "/assessments/general/B2?skip=1&placement=1")
+        self.assertEqual(actions[0]["href"], "/learn?levelUp=B2&domain=general")
         self.assertEqual(actions[0]["label"], "Làm bài kiểm tra lên B2")
 
     def test_level_already_reached_offers_continue_lesson(self):
@@ -256,7 +256,7 @@ class ActionSelectionTests(unittest.TestCase):
             "Tôi hay sai chính tả": ("practice_skill", "/lessons/general-b1/practice/spelling"),
             "Muốn luyện nói": ("speaking", "/speaking"),
             "Muốn đổi lĩnh vực": ("learning_settings", "/settings/learning"),
-            "toi muon len b2": ("level_up_test", "/assessments/general/B2?skip=1&placement=1"),
+            "toi muon len b2": ("level_up_test", "/learn?levelUp=B2&domain=general"),
         }
         for message, (action_id, href) in cases.items():
             with self.subTest(message):
@@ -291,7 +291,7 @@ class ChatActionApiTests(ApiTestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertFalse(body["fallback"])
-        self.assertEqual(body["actions"][0]["href"], "/assessments/general/B2?skip=1&placement=1")
+        self.assertEqual(body["actions"][0]["href"], "/learn?levelUp=B2&domain=general")
         prompt = call_ai.await_args.args[0]
         self.assertIn("level_up_test", prompt)
         self.assertNotIn('"suggestions"', prompt)

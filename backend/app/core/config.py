@@ -72,6 +72,8 @@ class Settings(BaseSettings):
     ASSESSMENT_PASS_PERCENT: int = 85
     ASSESSMENT_EXPIRE_MINUTES: int = 20
     ASSESSMENT_RETRY_COOLDOWN_MINUTES: int = 15
+    # End-of-unit quiz pass mark (separate from the level-up test above).
+    UNIT_QUIZ_PASS_PERCENT: int = 70
 
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
