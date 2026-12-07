@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -14,8 +15,11 @@ from app.models.user import (
     PasswordResetVerify,
     PasswordResetConfirm,
 )
-from app.services import auth_service, avatar_service, lesson_service, password_reset_service
+from app.services import auth_service, avatar_service, email_service, lesson_service, password_reset_service
+from app.core.config import settings
 from app.db.mongodb import get_database
+
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -266,12 +270,18 @@ async def change_password(
 
 @router.post("/password-reset/request")
 async def request_password_reset(data: PasswordResetRequest):
-    # Keep this neutral to avoid account enumeration. SMTP failures are logged by
-    # deployment monitoring rather than exposed as an account-existence signal.
+    # The response stays neutral so it never reveals whether an e-mail is registered;
+    # delivery failures are logged (masked address, no secrets) for the operators.
     try:
         await password_reset_service.request_reset(data.email)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.error(
+            "Password reset e-mail not sent to %s via %s: %s: %s",
+            email_service.mask_email(data.email),
+            settings.EMAIL_PROVIDER,
+            type(exc).__name__,
+            str(exc)[:200],
+        )
     return {"message": "If that email is registered, a verification code has been sent."}
 
 

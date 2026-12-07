@@ -79,6 +79,11 @@ class Settings(BaseSettings):
     SMTP_APP_PASSWORD: str = ""
     SMTP_FROM_EMAIL: str = ""
     SMTP_FROM_NAME: str = "SmartVOCAB AI"
+    # "smtp" (Gmail, local) | "brevo" | "resend" (HTTPS APIs; Render free blocks SMTP ports).
+    EMAIL_PROVIDER: str = "smtp"
+    EMAIL_FROM: str = ""
+    BREVO_API_KEY: str = ""
+    RESEND_API_KEY: str = ""
     PASSWORD_RESET_OTP_TTL_MINUTES: int = 10
     PASSWORD_RESET_OTP_MAX_ATTEMPTS: int = 5
     PASSWORD_RESET_SEND_COOLDOWN_SECONDS: int = 60

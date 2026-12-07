@@ -231,6 +231,10 @@
   line-height: 1.5;
 }
 .auth-message { padding: 11px 13px; border-radius: 10px; border: 1px solid #bde9d4; background: #effbf5; color: #18734e; font-size: 13px; line-height: 1.5; }
+.auth-resend { margin: -8px 0 15px; text-align: right; }
+.auth-resend button { min-height: 32px; padding: 4px 0; background: none; border: 0; color: #5948d2; font: 700 12px Inter, system-ui, sans-serif; cursor: pointer; }
+.auth-resend button:hover:not(:disabled) { text-decoration: underline; }
+.auth-resend button:disabled { color: #8f88a8; cursor: not-allowed; }
 .auth-forgot { margin: -8px 0 15px; text-align: right; font-size: 12px; }.auth-forgot a { color: #5948d2; font-weight: 700; text-decoration: none; }.auth-forgot a:hover { text-decoration: underline; }
 
 .auth-separator {
