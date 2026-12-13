@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -60,11 +61,13 @@ async def list_vocabularies(
     if level:
         query["level"] = level
     if search:
+        # Treat user input as literal text, not as a regular expression.
+        pattern = re.escape(search)
         query["$and"] = [
             {
                 "$or": [
-                    {"word": {"$regex": search, "$options": "i"}},
-                    {"meaning": {"$regex": search, "$options": "i"}},
+                    {"word": {"$regex": pattern, "$options": "i"}},
+                    {"meaning": {"$regex": pattern, "$options": "i"}},
                 ]
             }
         ]

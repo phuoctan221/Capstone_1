@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     FFMPEG_PATH: str = "ffmpeg"
     AVATAR_MAX_BYTES: int = 2 * 1024 * 1024
 
+    # Cloudinary (tùy chọn): điền đủ 3 biến để lưu ảnh lên cloud thay vì đĩa local.
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_FOLDER: str = "capstone"
+
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
         "http://localhost:5174",

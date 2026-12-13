@@ -5,6 +5,8 @@ import { myDomains, clampPercent, formatApiError } from "../constants/domains";
 import { EmptyState, PageError, PageLoading, SectionHeading } from "../components/PageState";
 import { useAuth } from "../hooks/useAuth";
 import ConfirmDialog from "../components/ConfirmDialog";
+import UnlockGuide from "../components/UnlockGuide";
+import LessonNextStep from "../components/LessonNextStep";
 
 export default function LearnPage() {
   const user = useAuth();
@@ -48,6 +50,8 @@ export default function LearnPage() {
     <div className="sv-page-heading"><div><span className="sv-eyebrow">THIẾT KẾ CHO BẠN</span><h1>Lộ trình từ vựng</h1><p>Học theo lĩnh vực, tiến bộ theo từng cấp độ.</p></div><Link to="/flashcards" className="sv-btn sv-btn-outline">Ôn tập FSRS ↗</Link></div>
 
     {chosen.length === 0 ? <EmptyState title="Chưa chọn lĩnh vực quan tâm" description="Chọn lĩnh vực quan tâm để lộ trình học hiển thị đúng nội dung cho bạn."><Link className="sv-btn sv-btn-primary" to="/settings/learning">Chọn lĩnh vực</Link></EmptyState> : <>
+      <UnlockGuide />
+
       {chosen.length > 1 && (
         <div className="sv-filter-row" role="group" aria-label="Lọc lĩnh vực">
           {[{ id: "all", label: "Tất cả" }, ...chosen].map((item) => <button key={item.id} type="button" className={`sv-filter-pill${domain === item.id ? " active" : ""}`} onClick={() => changeDomain(item.id)}>{item.label}</button>)}
@@ -78,7 +82,7 @@ export default function LearnPage() {
                     : <span className="sv-unit-next">Chưa khả dụng</span>
                     : <><span className="sv-unit-next">{reviewOnly ? "Nội dung dưới mốc hiện tại" : `Bài ${nextUnit}/${unitCount || 1} · ${nextWords} từ`}</span><Link className="sv-unit-continue" to={`/lessons/${slug}?unit=${nextUnit}`}>{reviewOnly ? "Ôn tập →" : "Học tiếp →"}</Link></>}
                 </div>
-                {!locked && lesson.assessment_required && <Link className="sv-assessment-cta" to={`/assessments/${lesson.domain}/${lesson.level}`}>Hoàn tất Level Assessment để mở {lesson.next_level || "cấp độ tiếp theo"} →</Link>}
+                <LessonNextStep lesson={lesson} locked={locked} />
                 {!locked && unitCount > 1 && <div className="sv-unit-list" aria-label="Danh sách unit">
                   {lesson.units.map((unit) => {
                     const unitLocked = unit.unlocked === false;
@@ -97,7 +101,7 @@ export default function LearnPage() {
     <ConfirmDialog
       open={Boolean(skipTarget)}
       title="Bạn muốn chuyển đến học vượt không?"
-      message={skipTarget ? `Bạn sẽ làm bài kiểm tra cấp độ ${skipTarget.level}. Đạt từ 70% để mở khóa cấp độ ${skipTarget.targetLevel}.` : ""}
+      message={skipTarget ? `Bạn sẽ làm bài kiểm tra cấp độ ${skipTarget.targetLevel}. Đạt từ 85% để mở khóa cấp độ này.` : ""}
       confirmText="Làm bài kiểm tra"
       cancelText="Ở lại lộ trình"
       onConfirm={startSkipAssessment}

@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.models.user import USERNAME_PATTERN
+
 from app.models.exercise import SkillName
 
 
@@ -10,7 +12,7 @@ class RoleUpdate(BaseModel):
 
 
 class AdminUserUpdate(BaseModel):
-    username: str | None = Field(None, min_length=3, max_length=30)
+    username: str | None = Field(None, min_length=3, max_length=30, pattern=USERNAME_PATTERN)
     email: str | None = Field(None, pattern=r"^[\w\.-]+@[\w\.-]+\.\w+$")
     learning_level: str | None = Field(None, pattern="^(A1|A2|B1|B2|C1|C2)$")
     interests: list[str] | None = None

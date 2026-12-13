@@ -60,7 +60,7 @@ class ChatTests(ApiTestCase):
         ) as call_ai:
             response = await self.client.post(
                 "/chat/messages",
-                json={"message": "Hôm nay nên học gì?", "context": {"page": "dashboard", "intent": "study_plan"}},
+                json={"message": "Lập kế hoạch học cho mình", "context": {"page": "dashboard", "intent": "study_plan"}},
                 headers=headers,
             )
         self.assertEqual(response.status_code, 200, response.text)

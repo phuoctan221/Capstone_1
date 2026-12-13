@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { analyzeAllMistakes, fetchLesson, fetchQuiz, submitQuiz } from "../services/lessonService";
 import { formatApiError } from "../constants/domains";
 import { EmptyState, PageError, PageLoading } from "../components/PageState";
+import QuizNextStep from "../components/QuizNextStep";
 
 export default function QuizPage() {
   const { lessonId } = useParams();
@@ -72,15 +73,27 @@ export default function QuizPage() {
     finally { setSubmitting(false); }
   }
 
+  function retry() {
+    setResult(null); setAnalyses([]); setAnalysisStatus("idle");
+    setAnswers({}); setDurations({}); setIndex(0);
+    setRefresh((value) => value + 1);
+  }
+
   if (loading) return <PageLoading label="Đang chuẩn bị bài kiểm tra..."/>;
   if (!lesson || !questions.length) return <div className="sv-page"><div className="sv-breadcrumb"><Link to={`/lessons/${lessonId}${unitQuery}`}>← Quay lại bài học</Link></div>{error ? <PageError message={error} onRetry={() => setRefresh((value)=>value+1)}/> : <EmptyState title="Chưa có câu hỏi" description="Unit cần có ít nhất hai từ vựng để tạo quiz."/>}</div>;
   if (result) {
     const mistakes = (result.results || []).filter((item) => !item.correct);
-    return <div className="sv-page"><div className="sv-practice-result"><span className="sv-success-symbol">{result.passed ? "✓" : "↗"}</span><span className="sv-eyebrow">KẾT QUẢ BÀI KIỂM TRA</span><h1>{result.passed ? "Hoàn thành xuất sắc!" : "Hãy luyện tập thêm nhé!"}</h1><p>Điểm đã được backend chấm và cập nhật.</p><div className="sv-result-grid"><div><strong>{result.correct}/{result.total}</strong><span>Trả lời đúng</span></div><div><strong>{result.percent}%</strong><span>Độ chính xác</span></div><div><strong>+{result.xp_gained}</strong><span>XP nhận được</span></div></div>
+    const needed = Math.ceil(result.total * 0.7);
+    return <div className="sv-page"><div className={`sv-practice-result sv-quiz-result ${result.passed ? "is-passed" : "is-failed"}`}>
+      <span className="sv-eyebrow">KẾT QUẢ BÀI KIỂM TRA · UNIT {lesson.unit || 1}</span>
+      <div className="sv-score-ring" style={{ "--score": result.percent }} role="img" aria-label={`Đúng ${result.percent}%`}><div><strong>{result.percent}%</strong><span>{result.passed ? "Đạt" : "Chưa đạt"}</span></div></div>
+      <h1>{result.percent === 100 ? "Tuyệt đối! Không sai câu nào" : result.passed ? "Bạn đã vượt qua!" : "Gần được rồi, luyện thêm nhé!"}</h1>
+      <div className="sv-result-grid"><div><strong>{result.correct}/{result.total}</strong><span>Trả lời đúng</span></div><div><strong>{needed}/{result.total}</strong><span>Cần để đạt</span></div><div><strong>+{result.xp_gained}</strong><span>XP nhận được</span></div></div>
+      <QuizNextStep lessonId={lessonId} lesson={lesson} result={result} onRetry={retry}/>
       {mistakes.length > 0 && <section className="sv-mistake-review"><div className="sv-mistake-review-head"><div><span className="sv-eyebrow">ÔN LẠI CÂU SAI</span><h2>{result.wrong_count} câu cần xem lại</h2></div>{analysisStatus === "loading" && <span className="sv-ai-status">AI đang phân tích lỗi...</span>}</div>
-        {mistakes.map((item, index) => { const analysis = analyses[index]; return <article className="sv-mistake-card" key={`${item.vocabulary_id}-${index}`}><p className="sv-mistake-question">{item.question || "Câu hỏi bài kiểm tra"}</p><div className="sv-mistake-answer"><span>Bạn chọn</span><strong>{item.user_answer || "Chưa trả lời"}</strong></div><div className="sv-mistake-answer correct"><span>Đáp án đúng</span><strong>{item.correct_answer}</strong></div>{analysisStatus === "ready" && analysis ? <div className="sv-ai-analysis"><strong>AI nhận xét · {analysis.error_type}</strong><p>{analysis.what_went_wrong}</p><p>{analysis.explanation}</p>{analysis.example && <p><b>Ví dụ:</b> {analysis.example}</p>}{analysis.tip && <p><b>Mẹo:</b> {analysis.tip}</p>}</div> : analysisStatus === "unavailable" || (analysisStatus === "ready" && !analysis) ? <p className="sv-ai-unavailable">AI chưa thể phân tích câu này. Bạn vẫn có thể học lại với đáp án đúng ở trên.</p> : null}</article>; })}
+        {mistakes.map((item, index) => { const analysis = analyses[index]; return <article className="sv-mistake-card" key={`${item.vocabulary_id}-${index}`}><p className="sv-mistake-question">{item.question || "Câu hỏi bài kiểm tra"}</p><div className="sv-mistake-answer wrong"><span>Bạn chọn</span><strong>{item.user_answer || "Chưa trả lời"}</strong></div><div className="sv-mistake-answer correct"><span>Đáp án đúng</span><strong>{item.correct_answer}</strong></div>{analysisStatus === "ready" && analysis ? <div className="sv-ai-analysis"><strong>AI nhận xét · {analysis.error_type}</strong><p>{analysis.what_went_wrong}</p><p>{analysis.explanation}</p>{analysis.example && <p><b>Ví dụ:</b> {analysis.example}</p>}{analysis.tip && <p><b>Mẹo:</b> {analysis.tip}</p>}</div> : analysisStatus === "unavailable" || (analysisStatus === "ready" && !analysis) ? <p className="sv-ai-unavailable">AI chưa thể phân tích câu này. Bạn vẫn có thể học lại với đáp án đúng ở trên.</p> : null}</article>; })}
       </section>}
-      <div className="sv-result-actions"><Link className="sv-btn sv-btn-outline" to={`/lessons/${lessonId}${unitQuery}`}>Quay về bài học</Link><Link className="sv-btn sv-btn-primary" to="/dashboard">Xem tổng quan →</Link></div></div></div>;
+    </div></div>;
   }
 
   const question = questions[index];

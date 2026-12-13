@@ -1,14 +1,13 @@
-/* Hallmark | scope: app | shape: app screen | theme: existing SmartVocab shell, reference-inspired teal story reader */
-/* Critique: prioritize the reading surface; inline word selection and quiz share one page, without payment UI. */
+/* Story game, using the app's blue theme. */
 :root {
-  --story-ink: #183e3c;
-  --story-muted: #5a7070;
-  --story-accent: #087970;
-  --story-accent-hover: #05635b;
-  --story-paper: #fdfffe;
-  --story-soft: #f2f8f7;
-  --story-line: #dce9e7;
-  --story-highlight: #d9f2e8;
+  --story-ink: var(--sv-ink);
+  --story-muted: var(--sv-muted);
+  --story-accent: var(--sv-blue);
+  --story-accent-hover: var(--sv-blue-dark);
+  --story-paper: #ffffff;
+  --story-soft: #f3f5ff;
+  --story-line: var(--sv-border);
+  --story-highlight: #e3e8ff;
   --story-error: #a22c38;
   --story-error-bg: #fff1f2;
   --story-correct: #216344;
@@ -34,8 +33,7 @@ html, body { overflow-x: clip; }
 .story-game :is(button, input, select, a, summary):focus-visible { outline: 3px solid var(--story-accent); outline-offset: 3px; }
 .story-game svg { width: 32px; height: 32px; flex-shrink: 0; }
 .story-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 8px 0 24px; }
-.story-page-heading p, .story-mode-label, .story-builder-intro p, .story-reading-hint { color: var(--story-muted); }
-.story-mode-label { font-size: 14px; }
+.story-page-heading p, .story-builder-intro p, .story-reading-hint { color: var(--story-muted); }
 .story-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--story-line); margin-bottom: 24px; }
 .story-tabs button { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; color: var(--story-muted); background: transparent; }
 .story-tabs svg { width: 20px; height: 20px; }
@@ -43,9 +41,16 @@ html, body { overflow-x: clip; }
 .story-builder, .story-reader, .story-quiz, .story-history { border: 1px solid var(--story-line); border-radius: 20px; background: var(--story-paper); padding: 28px; margin-bottom: 24px; }
 .story-builder-intro { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
 .story-builder-intro > svg { width: 44px; height: 44px; color: var(--story-accent); }
-.story-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; padding-bottom: 24px; }
-.story-controls label { flex: 1 1 170px; color: var(--story-muted); font-size: 14px; }
-.story-controls select, .story-picker > input { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 16px; border: 1px solid var(--story-line); border-radius: 10px; background: var(--story-soft); color: var(--story-ink); }
+.story-choices { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+.story-choices legend { color: var(--story-muted); font-size: 14px; margin-bottom: 8px; }
+.story-choices > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.story-choices label { position: relative; min-height: 44px; display: flex; align-items: center; padding: 8px 18px; border: 2px solid var(--story-line); border-radius: 12px; background: var(--story-paper); cursor: pointer; }
+.story-choices label.active { border-color: var(--story-accent); background: var(--story-soft); color: var(--story-accent); font-weight: 700; }
+.story-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.story-choices label:focus-within { outline: 3px solid var(--story-accent); outline-offset: 2px; }
+.story-picker > input { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 16px; border: 1px solid var(--story-line); border-radius: 10px; background: var(--story-soft); color: var(--story-ink); }
+.story-create { width: 100%; margin-top: 20px; }
+.story-back { color: var(--story-accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .story-primary, .story-secondary { min-height: 44px; padding: 12px 20px; border-radius: 10px; font-weight: 600 !important; border: 1px solid var(--story-accent); }
 .story-primary { background: var(--story-accent); color: var(--story-paper); }
 .story-primary:hover:not(:disabled) { background: var(--story-accent-hover); }
@@ -58,10 +63,12 @@ html, body { overflow-x: clip; }
 .story-selected p { color: var(--story-muted); font-size: 14px; }
 .story-selected button { display: flex; align-items: center; gap: 16px; padding: 8px 12px; min-height: 40px; border: 1px solid var(--story-line); border-radius: 8px; color: var(--story-accent); background: var(--story-soft); }
 .story-selected button span { font-size: 20px; }
-.story-picker { border-top: 1px solid var(--story-line); margin-top: 20px; padding-top: 20px; }
+.story-picker { margin-top: 16px; }
 .story-picker > label { font-size: 14px; }
-.story-word-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; max-height: 320px; overflow-y: auto; margin-top: 12px; }
-.story-word-options label { display: flex; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--story-line); cursor: pointer; }
+.story-word-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 340px; overflow-y: auto; margin-top: 12px; padding: 2px; }
+.story-word-options label { display: flex; gap: 10px; align-items: center; min-width: 0; padding: 14px; border: 2px solid var(--story-line); border-radius: 14px; cursor: pointer; }
+.story-word-options label:has(input:checked) { border-color: var(--story-accent); background: var(--story-soft); }
+.story-word-options label > span { min-width: 0; overflow-wrap: anywhere; }
 .story-game input[type="checkbox"], .story-game input[type="radio"] { width: 18px; height: 18px; accent-color: var(--story-accent); flex-shrink: 0; }
 .story-word-options small { display: block; color: var(--story-muted); line-height: 1.5; }
 .story-empty { text-align: center; padding: 52px 24px; background: var(--story-soft); border: 1px dashed var(--story-line); border-radius: 20px; }
@@ -111,11 +118,10 @@ html, body { overflow-x: clip; }
 .story-history small { display: block; color: var(--story-muted); margin-top: 8px; }
 @media (max-width: 640px) {
   .story-page-heading { align-items: start; }
-  .story-mode-label { display: none; }
   .story-builder, .story-reader, .story-quiz, .story-history { padding: 20px; border-radius: 14px; }
   .story-reader > h2 { font-size: 26px; }
-  .story-word-options, .story-answer-options { grid-template-columns: minmax(0, 1fr); }
-  .story-controls > button { width: 100%; }
+  .story-answer-options { grid-template-columns: minmax(0, 1fr); }
+  .story-word-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .story-reader-meta, .story-word-meaning { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
