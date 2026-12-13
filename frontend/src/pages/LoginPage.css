@@ -366,7 +366,8 @@
 @media(max-width:480px) {
   .auth-page {
     padding: 15px;
-    align-items: flex-start;
+    min-height: 100dvh; /* visible height, without the phone's address bar */
+    align-items: center;
   }
 
   .auth-shell {

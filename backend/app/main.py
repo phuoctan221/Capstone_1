@@ -56,6 +56,9 @@ async def lifespan(app: FastAPI):
             )
             await asyncio.sleep(3)
     yield
+    from app.services.ai_service import close_http_client
+
+    await close_http_client()
     await close_mongo_connection()
 
 

@@ -65,11 +65,18 @@ class StoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_words_or_ai_failure_never_saved(self):
         for response in [json.dumps(stories.DEMO), "not json"]:
-            with patch.object(stories, "learned_words", AsyncMock(return_value=[{"id": "one", "word": "invoice"}])), patch.object(stories.mistral_service, "generate_json", AsyncMock(return_value=response)):
+            with patch.object(stories, "learned_words", AsyncMock(return_value=[{"id": "one", "word": "invoice"}])), patch.object(stories.mistral_service, "generate_json", AsyncMock(return_value=response)), patch.object(stories.ai_service, "_call_ai", AsyncMock(return_value=response)):
                 with self.assertRaises(HTTPException) as error:
                     await stories.create_story({"id": "me"}, StoryRequest(vocabulary_ids=["one"]))
             self.assertEqual(error.exception.status_code, 503)
         self.collection.insert_one.assert_not_awaited()
+
+    async def test_gemini_is_used_when_mistral_fails(self):
+        failure = stories.ai_service.AIServiceError("Mistral HTTP 402")
+        with patch.object(stories, "learned_words", AsyncMock(return_value=[{"id": "one", "word": "ticket", "meaning": "vé"}])), patch.object(stories.mistral_service, "generate_json", AsyncMock(side_effect=failure)), patch.object(stories.ai_service, "_call_ai", AsyncMock(return_value=json.dumps(stories.DEMO))) as gemini:
+            result = await stories.create_story({"id": "me"}, StoryRequest(vocabulary_ids=["one"]))
+        self.assertEqual(result["source"], "ai")
+        gemini.assert_awaited_once()
 
     async def test_story_ownership_filter(self):
         self.collection.find_one.return_value = None

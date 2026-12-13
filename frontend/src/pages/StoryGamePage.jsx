@@ -12,6 +12,10 @@ function BookIcon({ className = "" }) {
   return <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M16 8c-4-3-8-3-12-2v21c4-1 8-1 12 2 4-3 8-3 12-2V6c-4-1-8-1-12 2Zm0 0v21" /><path d="M8 11h4m-4 5h4m8-5h4m-4 5h4" /></svg>;
 }
 
+function ChoiceGroup({ legend, name, options, value, onChange, disabled }) {
+  return <fieldset className="story-choices" disabled={disabled}><legend>{legend}</legend><div>{Object.entries(options).map(([key, label]) => <label key={key} className={value === key ? "active" : ""}><input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />{label}</label>)}</div></fieldset>;
+}
+
 export function StoryParagraph({ text, words, onWord }) {
   const patterns = words.map(w => w.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length);
   if (!patterns.length) return <p>{text}</p>;
@@ -32,7 +36,6 @@ export default function StoryGamePage() {
   const [wordStatus, setWordStatus] = useState("loading");
   const [wordError, setWordError] = useState("");
   const [selected, setSelected] = useState([]);
-  const [picker, setPicker] = useState(false);
   const [query, setQuery] = useState("");
   const [story, setStory] = useState(null);
   const [history, setHistory] = useState([]);
@@ -89,7 +92,7 @@ export default function StoryGamePage() {
     try {
       const { data } = await api.post(demo ? "/games/story/demo" : "/games/story/stories",
         demo ? {} : { topic, tone, vocabulary_ids: selected }, { timeout: 50000 });
-      if (mounted.current) { setParams({ story: data.id }); setPicker(false); }
+      if (mounted.current) { setParams({ story: data.id }); }
     } catch (e) { if (mounted.current) setError(message(e)); }
     finally { creationLock.current = false; if (mounted.current) setCreating(false); }
   }
@@ -109,7 +112,7 @@ export default function StoryGamePage() {
   const filtered = words.filter(w => normalize(`${w.word} ${w.meaning}`).includes(normalize(query)));
 
   return <div className="story-game">
-    <div className="story-page-heading"><div><h1>Game học tiếng Anh</h1><p>Biến từ quen thành một câu chuyện mới.</p></div><span className="story-mode-label">Đọc, khám phá, ghi nhớ</span></div>
+    <div className="story-page-heading"><div><h1>AI Story</h1><p>Biến từ quen thành một câu chuyện mới.</p></div><Link to="/games" className="story-back">← Tất cả game</Link></div>
     <nav className="story-tabs" aria-label="Game">
       <button type="button" className={!historyView ? "active" : ""} disabled={busy} onClick={() => setParams(storyId ? { story: storyId } : {})}><BookIcon />AI Story</button>
       <button type="button" className={historyView ? "active" : ""} disabled={busy} onClick={() => setParams({ view: "history" })}>Lịch sử truyện</button>
@@ -118,21 +121,19 @@ export default function StoryGamePage() {
     {!historyView && <>
       <section className="story-builder" aria-labelledby="story-builder-title">
         <div className="story-builder-intro"><BookIcon /><div><h2 id="story-builder-title">AI Story</h2><p>Học qua truyện để nhớ lâu hơn.</p></div></div>
-        <div className="story-controls">
-          <label>Chủ đề<select value={topic} onChange={e => setTopic(e.target.value)} disabled={busy}>{Object.entries(TOPICS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <label>Sắc thái<select value={tone} onChange={e => setTone(e.target.value)} disabled={busy}>{Object.entries(TONES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <button type="button" className="story-primary" disabled={busy || wordStatus !== "ready" || !selected.length} onClick={() => create()}>{creating ? "Đang chuẩn bị truyện…" : "Tạo truyện mới"}</button>
-        </div>
-        <div className="story-word-toolbar"><h3>Chọn từ đưa vào truyện</h3><span>Đã chọn {selected.length}/7</span><button type="button" className="story-secondary" disabled={busy} aria-expanded={picker} aria-controls="story-word-picker" onClick={() => setPicker(!picker)}>{picker ? "Đóng danh sách" : "+ Chọn từ đã học"}</button></div>
-        <div className="story-selected">{chosenWords.length ? chosenWords.map(w => <button type="button" key={w.id} disabled={busy} onClick={() => setSelected(prev => prev.filter(id => id !== w.id))} aria-label={`Bỏ từ ${w.word}`}>{w.word}<span aria-hidden="true">×</span></button>) : <p>Chọn từ 1 đến 7 từ đã học để chúng trở thành một phần của câu chuyện.</p>}</div>
-        {picker && <div className="story-picker" id="story-word-picker">
+        <ChoiceGroup legend="Chủ đề" name="story-topic" options={TOPICS} value={topic} onChange={setTopic} disabled={busy} />
+        <ChoiceGroup legend="Sắc thái" name="story-tone" options={TONES} value={tone} onChange={setTone} disabled={busy} />
+        <div className="story-word-toolbar"><h3>Chọn từ đưa vào truyện</h3><span>Đã chọn {selected.length}/7</span></div>
+        <div className="story-picker">
           <label htmlFor="story-word-search">Tìm từ hoặc nghĩa tiếng Việt</label>
           <input id="story-word-search" type="search" placeholder="Ví dụ: journey, hành trình…" value={query} onChange={e => setQuery(e.target.value)} disabled={busy} />
           {wordStatus === "loading" && <p role="status">Đang tải từ đã học…</p>}
           {wordStatus === "ready" && !words.length && <p>Bạn chưa có từ đã học. <Link to="/learn">Học thêm từ</Link> hoặc thử truyện mẫu bên dưới.</p>}
           {wordStatus === "ready" && words.length > 0 && !filtered.length && <p>Không tìm thấy từ phù hợp.</p>}
           <div className="story-word-options">{filtered.map(w => <label key={w.id}><input type="checkbox" checked={selected.includes(w.id)} disabled={busy || (selected.length >= 7 && !selected.includes(w.id))} onChange={e => setSelected(prev => e.target.checked ? [...prev, w.id] : prev.filter(id => id !== w.id))} /><span><strong>{w.word}</strong><small>{w.meaning}</small></span></label>)}</div>
-        </div>}
+        </div>
+        <div className="story-selected">{chosenWords.length ? chosenWords.map(w => <button type="button" key={w.id} disabled={busy} onClick={() => setSelected(prev => prev.filter(id => id !== w.id))} aria-label={`Bỏ từ ${w.word}`}>{w.word}<span aria-hidden="true">×</span></button>) : <p>Chọn từ 1 đến 7 từ đã học để chúng trở thành một phần của câu chuyện.</p>}</div>
+        <button type="button" className="story-primary story-create" disabled={busy || wordStatus !== "ready" || !selected.length} onClick={() => create()}>{creating ? "Đang chuẩn bị truyện…" : "Tạo truyện mới"}</button>
         {wordError && <p role="alert" className="story-error">{wordError} <button type="button" onClick={() => setRefresh(v => v + 1)}>Tải lại danh sách</button></p>}
       </section>
     </>}

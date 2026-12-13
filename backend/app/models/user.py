@@ -2,9 +2,13 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
+# Display names may contain any language, but never HTML/control characters.
+USERNAME_PATTERN = r"^[^<>\x00-\x1f\x7f]+$"
+
+
 class UserCreate(BaseModel):
     email: str = Field(..., pattern=r"^[\w\.-]+@[\w\.-]+\.\w+$")
-    username: str = Field(..., min_length=3, max_length=30)
+    username: str = Field(..., min_length=3, max_length=30, pattern=USERNAME_PATTERN)
     password: str = Field(..., min_length=6)
 
 
@@ -34,7 +38,7 @@ class UserOut(BaseModel):
 
 
 class UserProfileUpdate(BaseModel):
-    username: str | None = Field(None, min_length=3, max_length=30)
+    username: str | None = Field(None, min_length=3, max_length=30, pattern=USERNAME_PATTERN)
     learning_level: str | None = Field(None, pattern="^(A1|A2|B1|B2|C1|C2)$")
     interests: list[str] | None = None
     daily_goal: int | None = Field(None, ge=5, le=100)

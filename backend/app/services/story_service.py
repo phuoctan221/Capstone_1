@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import re
 from datetime import datetime, timezone
 
@@ -12,6 +13,8 @@ from app.db.mongodb import get_database
 from app.models.story import GeneratedStory
 from app.services import ai_service, mistral_service
 from app.services.speaking_service import learned_words
+
+logger = logging.getLogger("uvicorn.error")
 
 TOPICS = {"daily": "Everyday life", "work": "Work", "travel": "Travel", "school": "School", "technology": "Technology"}
 TONES = {"warm": "Warm and encouraging", "funny": "Funny", "serious": "Serious", "adventure": "Adventurous"}
@@ -63,6 +66,32 @@ async def save_story(user_id, content, words, topic, tone, source):
     return public_story(doc)
 
 
+def _parse_story(raw, words):
+    content = GeneratedStory.model_validate(ai_service._extract_json(raw)).model_dump()
+    text = " ".join(content["paragraphs"])
+    if len(content["paragraphs"]) != len(content["translation"]):
+        raise ValueError("Translation length")
+    if any(not re.search(r"(?<!\w)" + re.escape(w["word"]) + r"(?!\w)", text, re.I) for w in words):
+        raise ValueError("Missing vocabulary")
+    return content
+
+
+async def _generate_content(prompt, words):
+    """Try Mistral first, then Gemini (through ai_service) when Mistral fails."""
+    providers = (
+        ("Mistral", lambda: mistral_service.generate_json(prompt)),
+        ("Gemini", lambda: ai_service._call_ai(prompt, "story", max_attempts=2)),
+    )
+    for name, call in providers:
+        try:
+            return _parse_story(await asyncio.wait_for(call(), timeout=40), words)
+        except (ai_service.AIServiceError, ValidationError, ValueError, TypeError, TimeoutError, httpx.HTTPError) as exc:
+            # Only the error type/status is logged: upstream bodies may contain user data or secrets.
+            detail = str(exc) if name == "Mistral" and isinstance(exc, ai_service.AIServiceError) else type(exc).__name__
+            logger.warning("Story: %s thất bại (%s)", name, detail)
+    raise HTTPException(503, "Chưa tạo được truyện lúc này. Bạn thử lại hoặc chơi truyện mẫu trước nhé.")
+
+
 async def create_story(user, data):
     available = {word["id"]: word for word in await learned_words(user["id"])}
     if any(wid not in available for wid in data.vocabulary_ids):
@@ -82,16 +111,7 @@ async def create_story(user, data):
         "explanation (Vietnamese). Questions must be answerable from the story with one unambiguous answer. "
         "No markdown, HTML or extra fields. Vocabulary: " + json.dumps(words, ensure_ascii=False)
     )
-    try:
-        raw = await asyncio.wait_for(mistral_service.generate_json(prompt), timeout=40)
-        content = GeneratedStory.model_validate(ai_service._extract_json(raw)).model_dump()
-        text = " ".join(content["paragraphs"])
-        if len(content["paragraphs"]) != len(content["translation"]):
-            raise ValueError("Translation length")
-        if any(not re.search(r"(?<!\w)" + re.escape(w["word"]) + r"(?!\w)", text, re.I) for w in words):
-            raise ValueError("Missing vocabulary")
-    except (ai_service.AIServiceError, ValidationError, ValueError, TypeError, TimeoutError, httpx.HTTPError):
-        raise HTTPException(503, "Chưa tạo được truyện lúc này. Bạn thử lại hoặc chơi truyện mẫu trước nhé.") from None
+    content = await _generate_content(prompt, words)
     return await save_story(user["id"], content, words, data.topic, data.tone, "ai")
 
 

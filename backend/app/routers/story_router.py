@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from app.models.story import StoryRequest, StoryAnswers
 from app.services.auth_service import get_current_user
 from app.services.ai_rate_limit import limit
-from app.services import story_service
+from app.services import match_service, story_service
 from app.services.speaking_service import learned_words
 
 router = APIRouter(prefix="/games/story", tags=["story-game"])
@@ -12,6 +12,11 @@ router = APIRouter(prefix="/games/story", tags=["story-game"])
 @router.get("/words")
 async def words(user=Depends(get_current_user)):
     return await learned_words(user["id"])
+
+
+@router.get("/match-words")
+async def match_words(user=Depends(get_current_user)):
+    return await match_service.match_words(user["id"])
 
 
 @router.get("/stories")
