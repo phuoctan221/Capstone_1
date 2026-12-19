@@ -2,17 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchDashboard } from "../services/learningService";
 import { fetchMe } from "../services/authService";
-import { domainOf, myDomains, formatApiError } from "../constants/domains";
+import { myDomains, formatApiError } from "../constants/domains";
 import { computeLevelProgress } from "../constants/levels";
-import { EmptyState, PageError, PageLoading, SectionHeading, StatTile } from "../components/PageState";
+import { PageError, PageLoading, StatTile } from "../components/PageState";
 import DailyPlanCard from "../components/DailyPlanCard";
 import AIStudyCoachCard from "../components/AIStudyCoachCard";
+import InsightsSection from "../components/InsightsSection";
 import { useAuth } from "../hooks/useAuth";
 
 export default function DashboardPage() {
   const user = useAuth();
-  const [state, setState] = useState({ loading: true, progress: null, stats: null, lessons: [], daily: null, user: null, error: "", secondaryError: "" });
+  const [state, setState] = useState({ loading: true, progress: null, stats: null, lessons: [], daily: null, insights: null, user: null, error: "", secondaryError: "" });
   const [refresh, setRefresh] = useState(0);
+  const [showInsights, setShowInsights] = useState(false);
   const chosen = useMemo(() => myDomains(user), [user]);
   const levelProgress = useMemo(() => computeLevelProgress(state.lessons, chosen), [state.lessons, chosen]);
 
@@ -33,6 +35,7 @@ export default function DashboardPage() {
             stats: data.value.stats || null,
             lessons: Array.isArray(data.value.lessons) ? data.value.lessons : [],
             daily: data.value.daily || null,
+            insights: data.value.insights || null,
             user: data.value.user || null,
             error: "",
             secondaryError: "",
@@ -118,18 +121,14 @@ export default function DashboardPage() {
           <StatTile label="XP tích lũy" value={progress.xp ?? "—"} note={`Cấp độ ${progress.level ?? "—"} · ${progress.streak ?? "—"} ngày liên tiếp`} icon="✦" tone="violet"/>
         </div>
 
-        <div className="sv-two-col">
-          <section className="sv-panel">
-            <SectionHeading eyebrow="BẮT ĐẦU Ở ĐÂY" title="Bài học tiếp theo"/>
-            {nextLesson ? <Link to={`/lessons/${nextLesson.slug || nextLesson.id}?unit=${nextLesson.next_unit || 1}`} className="sv-next-lesson"><span className="sv-next-icon">{domainOf(nextLesson.topic)?.glyph || "Aa"}</span><span><strong>{nextLesson.title}</strong><small>Bài {nextLesson.next_unit || 1}/{nextLesson.unit_count || 1} · {nextLesson.next_unit_word_count || 15} từ · {nextLesson.level}</small></span><span className="sv-next-arrow">→</span></Link>
-              : <EmptyState title="Chưa có bài học phù hợp" description="Hãy khám phá lộ trình hoặc cập nhật lĩnh vực quan tâm."><Link to="/learn" className="sv-btn sv-btn-primary">Xem lộ trình</Link></EmptyState>}
-          </section>
-          <section className="sv-panel sv-panel-tinted">
-            <SectionHeading eyebrow="ÔN TẬP THÔNG MINH" title="Đến hạn ôn tập"/>
-            <div className="sv-review-callout"><div className="sv-due-number">{due ?? "—"}</div><p>từ đang chờ được ôn theo thuật toán FSRS.</p></div>
-            <Link className="sv-btn sv-btn-primary sv-btn-full" to="/flashcards">Mở bộ thẻ ôn tập →</Link>
-          </section>
-        </div>
+        {state.insights && (
+          <div className="sv-insights-toggle">
+            <button type="button" className="sv-btn sv-btn-light-outline" aria-expanded={showInsights} onClick={() => setShowInsights((value) => !value)}>
+              {showInsights ? "Ẩn thống kê chi tiết ▲" : "Xem thống kê chi tiết ▼"}
+            </button>
+          </div>
+        )}
+        {showInsights && <InsightsSection insights={state.insights} levelProgress={levelProgress} />}
       </>}
     </div>
   );

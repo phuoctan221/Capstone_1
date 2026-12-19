@@ -53,7 +53,6 @@ const os = require("node:os");
     await page.getByRole("heading", { name: "Mỗi từ mở ra một câu chuyện" }).waitFor();
     await page.screenshot({ path: path.join(output, "empty-desktop.png"), fullPage: true });
     assert(await page.getByRole("button", { name: "Tạo truyện mới", exact: true }).isDisabled());
-    await page.getByRole("button", { name: "+ Chọn từ đã học", exact: true }).click();
     await page.getByLabel("Tìm từ hoặc nghĩa tiếng Việt").fill("hanh trinh");
     assert.equal(await page.locator(".story-word-options label").count(), 1);
     await page.getByLabel("Tìm từ hoặc nghĩa tiếng Việt").fill("");

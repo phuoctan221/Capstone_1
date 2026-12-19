@@ -4,10 +4,12 @@ import { login } from "../services/authService";
 import { isAdmin } from "../constants/domains";
 import "./LoginPage.css";
 
-const DEMO_ACCOUNTS = [
+// Demo accounts are hidden unless VITE_SHOW_DEMO=true is set at build time.
+// When hidden, the credentials are left out of the built bundle.
+const DEMO_ACCOUNTS = import.meta.env.VITE_SHOW_DEMO === "true" ? [
   { label: "Demo Admin", email: "admin@smartvocab.com", password: "admin123" },
-  { label: "Demo User", email: "user@smartvocab.com", password: "user123" },
-];
+  { label: "Demo User", email: "phuoctan1802@gmail.com", password: "phuoctan1802@gmail.com" },
+] : [];
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -133,31 +135,33 @@ export default function LoginPage() {
               {loading ? "Đang đăng nhập..." : "Đăng nhập →"}
             </button>
           </form>
-          <div className="auth-separator">
-            <span>Hoặc dùng tài khoản demo</span>
-          </div>
-          <div className="auth-demo-list">
-            {DEMO_ACCOUNTS.map((account) => (
-              <div className="auth-demo" key={account.email}>
-                <div>
-                  <strong>{account.label}</strong>
-                  <small>
-                    {account.email} / {account.password}
-                  </small>
+          {DEMO_ACCOUNTS.length > 0 && <>
+            <div className="auth-separator">
+              <span>Hoặc dùng tài khoản demo</span>
+            </div>
+            <div className="auth-demo-list">
+              {DEMO_ACCOUNTS.map((account) => (
+                <div className="auth-demo" key={account.email}>
+                  <div>
+                    <strong>{account.label}</strong>
+                    <small>
+                      {account.email} / {account.password}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setForm({ email: account.email, password: account.password });
+                      setError("");
+                    }}
+                  >
+                    Điền nhanh
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setForm({ email: account.email, password: account.password });
-                    setError("");
-                  }}
-                >
-                  Điền nhanh
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>}
           <p className="auth-switch">
             Chưa có tài khoản? <Link to="/register">Đăng ký miễn phí</Link>
           </p>

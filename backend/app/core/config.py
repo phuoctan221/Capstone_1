@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -6,6 +7,10 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# Thư mục lưu file upload. Mặc định giữ nguyên như cũ (backend/uploads);
+# khi deploy có thể đặt biến môi trường UPLOAD_DIR (vd: /data/uploads trên persistent volume).
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads").resolve()
 
 
 class Settings(BaseSettings):
@@ -48,6 +53,12 @@ class Settings(BaseSettings):
     FFMPEG_PATH: str = "ffmpeg"
     AVATAR_MAX_BYTES: int = 2 * 1024 * 1024
 
+    # Cloudinary (tùy chọn): điền đủ 3 biến để lưu ảnh lên cloud thay vì đĩa local.
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_FOLDER: str = "capstone"
+
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
         "http://localhost:5174",
@@ -63,10 +74,10 @@ class Settings(BaseSettings):
     SESSION_MAX_QUESTIONS: int = 20
     MIN_LESSON_WORDS: int = 4
 
-    ASSESSMENT_QUESTION_COUNT: int = 15
-    ASSESSMENT_PASS_PERCENT: int = 70
-    ASSESSMENT_EXPIRE_MINUTES: int = 30
-    ASSESSMENT_RETRY_COOLDOWN_MINUTES: int = 5
+    ASSESSMENT_QUESTION_COUNT: int = 20
+    ASSESSMENT_PASS_PERCENT: int = 85
+    ASSESSMENT_EXPIRE_MINUTES: int = 20
+    ASSESSMENT_RETRY_COOLDOWN_MINUTES: int = 15
 
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587

@@ -1,12 +1,21 @@
 import asyncio
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.models.exercise import AnswerSubmit, SessionCreate
 from app.models.learning import FSRSReviewRequest, ReviewStats
-from app.services import daily_service, learning_service, lesson_service, progress_service, session_service
+from app.services import (
+    daily_service,
+    insights_service,
+    learning_service,
+    lesson_service,
+    progress_service,
+    session_service,
+)
 from app.services.auth_service import get_current_user
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 
@@ -54,18 +63,29 @@ async def dashboard(
 ):
     """Load all learner dashboard data with one authenticated request."""
     user_id = user["id"]
-    progress, stats, lessons, daily = await asyncio.gather(
+    progress, stats, lessons, daily, insights = await asyncio.gather(
         progress_service.get_user_progress(user_id, user=user),
         learning_service.get_stats(user_id),
         lesson_service.list_lessons(user_id, user=user),
         daily_service.get_daily_plan(user_id, tz_offset=tz_offset, user=user),
+        _safe_insights(user_id, tz_offset),
     )
     return {
         "progress": progress,
         "stats": stats,
         "lessons": lessons,
         "daily": daily,
+        "insights": insights,
     }
+
+
+async def _safe_insights(user_id: str, tz_offset: int):
+    """Insights are optional: a failure must never break the whole dashboard."""
+    try:
+        return await insights_service.get_insights(user_id, tz_offset=tz_offset)
+    except Exception:
+        logger.exception("dashboard insights failed")
+        return None
 
 
 # --- Learning sessions -------------------------------------------------

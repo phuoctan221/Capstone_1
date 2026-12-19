@@ -43,6 +43,28 @@ BATCH_CONCURRENCY = 4
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
+_http_client: httpx.AsyncClient | None = None
+_http_client_loop: asyncio.AbstractEventLoop | None = None
+
+
+def _get_http_client() -> httpx.AsyncClient:
+    """Shared client keeps TLS connections to AI providers alive between calls."""
+    global _http_client, _http_client_loop
+    loop = asyncio.get_running_loop()
+    if _http_client is None or _http_client.is_closed or _http_client_loop is not loop:
+        _http_client = httpx.AsyncClient(timeout=REQUEST_TIMEOUT)
+        _http_client_loop = loop
+    return _http_client
+
+
+async def close_http_client() -> None:
+    global _http_client, _http_client_loop
+    if _http_client is not None and not _http_client.is_closed:
+        await _http_client.aclose()
+    _http_client = None
+    _http_client_loop = None
+
+
 class AIServiceError(RuntimeError):
     """Lỗi khi gọi dịch vụ AI thất bại."""
 
@@ -80,7 +102,15 @@ def _extract_text(data: dict) -> str:
     return parts[0].get("text", "")
 
 
-async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str:
+async def _call_gemini(
+    prompt: str,
+    label: str,
+    expect_json: bool = True,
+    *,
+    timeout: httpx.Timeout = REQUEST_TIMEOUT,
+    max_attempts: int = MAX_ATTEMPTS,
+    retry_delay: float = 2.0,
+) -> str:
     if not settings.GEMINI_API_KEY:
         raise AIServiceError("GEMINI_API_KEY is not configured")
 
@@ -99,58 +129,67 @@ async def _call_gemini(prompt: str, label: str, expect_json: bool = True) -> str
     started = time.monotonic()
     last_error: Exception | None = None
 
-    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
-        for attempt in range(1, MAX_ATTEMPTS + 1):
-            try:
-                response = await client.post(
-                    url, params={"key": settings.GEMINI_API_KEY}, json=payload
+    client = _get_http_client()
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = await client.post(
+                url,
+                params={"key": settings.GEMINI_API_KEY},
+                json=payload,
+                timeout=timeout,
+            )
+
+            if response.status_code in RETRYABLE_STATUS:
+                if _is_quota_exhausted(response.text):
+                    raise AIQuotaError(
+                        "Đã hết hạn mức Gemini. Hãy kiểm tra API Key."
+                    )
+                raise AIServiceError(
+                    f"Gemini HTTP {response.status_code}: {response.text[:200]}"
+                )
+            if response.status_code != 200:
+                raise AIServiceError(
+                    f"Gemini HTTP {response.status_code}: {response.text[:300]}"
                 )
 
-                if response.status_code in RETRYABLE_STATUS:
-                    if _is_quota_exhausted(response.text):
-                        raise AIQuotaError(
-                            "Đã hết hạn mức Gemini. Hãy kiểm tra API Key."
-                        )
-                    raise AIServiceError(
-                        f"Gemini HTTP {response.status_code}: {response.text[:200]}"
-                    )
-                if response.status_code != 200:
-                    raise AIServiceError(
-                        f"Gemini HTTP {response.status_code}: {response.text[:300]}"
-                    )
-
-                data = response.json()
-                text = _extract_text(data)
-                logger.info(
-                    "AI (Gemini) trả về sau %.1fs (%s)", time.monotonic() - started, label
-                )
-                return text
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
-                last_error = exc
-                logger.warning(
-                    "AI: lỗi mạng lần %s/%s cho %s: %s",
-                    attempt,
-                    MAX_ATTEMPTS,
-                    label,
-                    type(exc).__name__,
-                )
-            except AIQuotaError:
+            data = response.json()
+            text = _extract_text(data)
+            logger.info(
+                "AI (Gemini) trả về sau %.1fs (%s)", time.monotonic() - started, label
+            )
+            return text
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            last_error = exc
+            logger.warning(
+                "AI: lỗi mạng lần %s/%s cho %s: %s",
+                attempt,
+                max_attempts,
+                label,
+                type(exc).__name__,
+            )
+        except AIQuotaError:
+            raise
+        except AIServiceError as exc:
+            last_error = exc
+            retryable = any(f"HTTP {code}" in str(exc) for code in RETRYABLE_STATUS)
+            if not retryable:
                 raise
-            except AIServiceError as exc:
-                last_error = exc
-                retryable = any(f"HTTP {code}" in str(exc) for code in RETRYABLE_STATUS)
-                if not retryable:
-                    raise
 
-            if attempt < MAX_ATTEMPTS:
-                await asyncio.sleep(2 * attempt)
+        if attempt < max_attempts:
+            await asyncio.sleep(retry_delay * attempt)
 
     raise AIServiceError(
-        f"Không gọi được Gemini sau {MAX_ATTEMPTS} lần: {last_error}"
+        f"Không gọi được Gemini sau {max_attempts} lần: {last_error}"
     )
 
 
-async def _call_cloudflare(prompt: str, label: str, expect_json: bool = True) -> str:
+async def _call_cloudflare(
+    prompt: str,
+    label: str,
+    expect_json: bool = True,
+    *,
+    timeout: httpx.Timeout = REQUEST_TIMEOUT,
+) -> str:
     """Gọi Cloudflare Workers AI khi có token cấu hình."""
     if not (settings.CF_ACCOUNT_ID and settings.CF_API_TOKEN):
         raise AIServiceError("Cloudflare AI is not configured")
@@ -172,34 +211,52 @@ async def _call_cloudflare(prompt: str, label: str, expect_json: bool = True) ->
     }
 
     started = time.monotonic()
-    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
-        response = await client.post(url, headers=headers, json=payload)
-        if response.status_code != 200:
-            raise AIServiceError(
-                f"Cloudflare AI HTTP {response.status_code}: {response.text[:200]}"
-            )
-        data = response.json()
-        result = data.get("result", {})
-        text = result.get("response") or ""
-        logger.info(
-            "AI (Cloudflare) trả về sau %.1fs (%s)", time.monotonic() - started, label
+    response = await _get_http_client().post(
+        url, headers=headers, json=payload, timeout=timeout
+    )
+    if response.status_code != 200:
+        raise AIServiceError(
+            f"Cloudflare AI HTTP {response.status_code}: {response.text[:200]}"
         )
-        return text
+    data = response.json()
+    result = data.get("result", {})
+    text = result.get("response") or ""
+    logger.info(
+        "AI (Cloudflare) trả về sau %.1fs (%s)", time.monotonic() - started, label
+    )
+    return text
 
 
-async def _call_ai(prompt: str, label: str, expect_json: bool = True) -> str:
+async def _call_ai(
+    prompt: str,
+    label: str,
+    expect_json: bool = True,
+    *,
+    timeout: httpx.Timeout = REQUEST_TIMEOUT,
+    max_attempts: int = MAX_ATTEMPTS,
+    retry_delay: float = 2.0,
+) -> str:
     """Gọi AI linh hoạt: Ưu tiên Gemini, tự động fallback Cloudflare nếu có."""
     if settings.GEMINI_API_KEY:
         try:
-            return await _call_gemini(prompt, label, expect_json=expect_json)
+            return await _call_gemini(
+                prompt,
+                label,
+                expect_json=expect_json,
+                timeout=timeout,
+                max_attempts=max_attempts,
+                retry_delay=retry_delay,
+            )
         except Exception as exc:
             logger.warning("Gemini call thất bại (%s), thử Cloudflare nếu có: %s", label, exc)
             if settings.CF_ACCOUNT_ID and settings.CF_API_TOKEN:
-                return await _call_cloudflare(prompt, label, expect_json=expect_json)
+                return await _call_cloudflare(
+                    prompt, label, expect_json=expect_json, timeout=timeout
+                )
             raise
 
     if settings.CF_ACCOUNT_ID and settings.CF_API_TOKEN:
-        return await _call_cloudflare(prompt, label, expect_json=expect_json)
+        return await _call_cloudflare(prompt, label, expect_json=expect_json, timeout=timeout)
 
     raise AIServiceError("Chưa cấu hình GEMINI_API_KEY hoặc Cloudflare AI")
 

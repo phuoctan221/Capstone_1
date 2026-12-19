@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core.config import BASE_DIR, settings
+from app.core.config import UPLOAD_DIR, settings
 from app.db.mongodb import connect_to_mongo, close_mongo_connection, is_auth_error
 from app.routers import (
     auth_router,
@@ -56,6 +56,9 @@ async def lifespan(app: FastAPI):
             )
             await asyncio.sleep(3)
     yield
+    from app.services.ai_service import close_http_client
+
+    await close_http_client()
     await close_mongo_connection()
 
 
@@ -89,7 +92,7 @@ async def log_slow_requests(request: Request, call_next):
         )
     return response
 
-uploads_dir = BASE_DIR / "uploads"
+uploads_dir = UPLOAD_DIR
 uploads_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 
@@ -105,6 +108,14 @@ app.include_router(progress_router.router)
 app.include_router(admin_router.router)
 app.include_router(chat_router.router)
 app.include_router(assessment_router.router)
+
+
+@app.get("/", tags=["health"])
+async def root():
+    return {
+        "status": "running",
+        "message": "SmartVocab AI Backend is running successfully"
+    }
 
 
 @app.get("/health", tags=["health"])

@@ -1,5 +1,7 @@
 import SpeakingPage from "./pages/SpeakingPage";
 import StoryGamePage from "./pages/StoryGamePage";
+import GamesPage from "./pages/GamesPage";
+import MatchGamePage from "./pages/MatchGamePage";
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
@@ -155,7 +157,8 @@ export default function App() {
 
       <Route element={<UserLayout />}>
         <Route path="/speaking" element={<SpeakingPage />} />
-        <Route path="/games" element={<Navigate to="/games/story" replace />} />
+        <Route path="/games" element={<GamesPage />} />
+        <Route path="/games/match" element={<MatchGamePage />} />
         <Route path="/games/story" element={<StoryGamePage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />

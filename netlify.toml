@@ -1,0 +1,28 @@
+[build]
+  # The deployable site is the Vite + React app in frontend/ (backend/ is a
+  # separate Python API that is not built or hosted here).
+  base = "frontend"
+  # Install from the lockfile first (as the Dockerfile does) so `vite` is
+  # available even when the platform's automatic install step is skipped.
+  command = "npm ci && npm run build"
+  # Relative to the base directory: frontend/dist
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Proxy API calls to the backend on Render. Like nginx in docker-compose, the
+# /api prefix is stripped: /api/auth/login -> <render>/auth/login.
+# Must come before the SPA fallback below.
+[[redirects]]
+  from = "/api/*"
+  to = "https://capstone-1-9pe7.onrender.com/:splat"
+  status = 200
+  force = true
+
+# React Router (BrowserRouter) SPA fallback, mirroring nginx's
+# `try_files $uri $uri/ /index.html`. Existing files are served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
